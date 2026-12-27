@@ -1,0 +1,305 @@
+﻿=== 1. PRISMA 8 DB VERIFY & MIGRATION STATUS ===
+node.exe : Γû╕ Connecting to database...
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program 
+Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Γû╕ Connecting  
+   to database...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Γ£ö Connecting to database...
+Γû╕ Verifying contract signature...
+Γ£ö Verifying contract signature...
+Γû╕ Introspecting database schema
+Γ£ö Introspecting database schema
+Γû╕ Verifying contract spaces
+Γ£ö Verifying contract spaces
+Γöé  contract:  src/prisma/contract.json
+Γöé  mode:      full (signature + schema, tolerant)
+Γöé  database:  postgresql://****:****@localhost:5432/ex_acd_
+erp?schema=public
+
+Γ£ö The database's contract signature and schema match the 
+contract
+
+storageHash:  798a135c9e42863f5b24e39ad87eb4ed81671d30495d396
+1bb4e1141f432ad41
+profileHash:  acce1918cc027c4643d54a338c3244818bcb05a68c5bf3b
+ee655dc1ed12e8310
+Prisma agent skills are out of date (installed 
+@prisma/orm-postgres 8.0.0-rc.29, synced none). Run: prisma 
+skills sync
+node.exe : Γöé  migrations:  migrations
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program 
+Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Γöé  migrations 
+   :  migrations:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Γöé  database:    postgresql://****:****@localhost:5432/ex_ac
+d_erp?schema=public
+
+(no migrations)
+
+Γ£ö No migrations found
+Prisma agent skills are out of date (installed 
+@prisma/orm-postgres 8.0.0-rc.29, synced none). Run: prisma 
+skills sync
+
+=== 2. ORDERS CONTROLLER ===
+import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import { OrdersService, type CreateOrderDto } from './orders.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+@Controller('orders')
+export class OrdersController {
+  constructor(
+    private readonly ordersService: OrdersService,
+    private readonly prisma: PrismaService,
+  ) {}
+
+  @Get()
+  getOrders() {
+    return this.ordersService.getAllOrders();
+  }
+
+  @Post()
+  createOrder(@Body() dto: CreateOrderDto) {
+    return this.ordersService.createPolymorphicOrder(dto);
+  }
+
+  @Patch('jobs/:id/stage')
+  async updateJobStage(@Param('id') id: string, @Body('stage') stage: any) {
+    await this.prisma.db.orm.public.ProductionJob.where({ id }).updateFirst({ stage });
+    return { ok: true, id, stage };
+  }
+}
+
+=== 3. WHOLESALE PORTAL & STAFF GATE ===
+--- WholesalePortal.tsx ---
+'use client';
+
+import React, { useState } from 'react';
+import type { Product } from './types';
+
+export function WholesalePortal({
+  products,
+  customerId,
+  apiUrl,
+  onOrderPlaced,
+}: {
+  products: Product[];
+  customerId?: string;
+  apiUrl: string;
+  onOrderPlaced: (msg: string) => void;
+}) {
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [boutiqueName, setBoutiqueName] = useState('Accra / London Concept Stockist');
+  const [submitting, setSubmitting] = useState(false);
+
+  const matrixProducts = products.filter(
+    (p) => p.archetype === 'RTW_BATCH' || p.archetype === 'ACCESSORY_FOOTWEAR',
+  );
+
+  const totalUnits = Object.values(quantities).reduce((sum, q) => sum + (q || 0), 0);
+  const estimatedUSD = matrixProducts.reduce((sum, p) => {
+    const unitPrice = Number((p as any).wholesalePriceUSD || Number(p.basePriceUSD) * 0.6);
+    const prodUnits = p.variants.reduce((s, v) => s + (quantities[v.id] || 0), 0);
+    return sum + prodUnits * unitPrice;
+  }, 0);
+
+  const submitBulkOrder = async () => {
+    if (!customerId || totalUnits === 0) return;
+    setSubmitting(true);
+    try {
+      const items = matrixProducts.flatMap((p) =>
+        p.variants
+          .filter((v) => (quantities[v.id] || 0) > 0)
+          .map((v) => ({
+            productId: p.id,
+            variantId: v.id,
+            quantity: quantities[v.id],
+            customSpecs: { boutiqueName, orderType: 'WHOLESALE_MATRIX' },
+          })),
+      );
+
+      const res = await fetch(`${apiUrl}/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerId,
+          channel: 'B2B_WHOLESALE',
+          currency: 'USD',
+          items,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Wholesale order failed');
+
+      setQuantities({});
+      onOrderPlaced(`B2B Order ${data.order.orderNumber} (${totalUnits} units) confirmed!`);
+    } catch (e: unknown) {
+      onOrderPlaced(`Error: ${e instanceof Error ? e.message : 'Failed'}`);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-[#0C0C0F] border border-zinc-800 rounded-xl p-5 flex flex-wrap justify-between items-center gap-4">
+        <div>
+          <h2 className="text-base font-bold text-white">B2B Wholesale Showroom &amp; Size Matrix</h2>
+          <p className="text-xs text-zinc-400">Enter bulk quantities per SKU • 50% Deposit terms in USD</p>
+        </div>
+        <input
+          type="text"
+          value={boutiqueName}
+          onChange={(e) => setBoutiqueName(e.target.value)}
+          placeholder="Stockist / Boutique Name"
+          className="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white w-64"
+        />
+      </div>
+
+      <div className="space-y-4">
+        {matrixProducts.map((p) => {
+          const wPrice = Number((p as any).wholesalePriceUSD || Number(p.basePriceUSD) * 0.6);
+          return (
+            <div key={p.id} className="bg-[#0C0C0F] border border-zinc-800 rounded-xl p-5">
+              <div className="flex justify-between items-center pb-3 mb-4 border-b border-zinc-800">
+                <div>
+                  <span className="text-[11px] font-mono text-amber-400">{p.archetype}</span>
+                  <h3 className="font-bold text-white">{p.title}</h3>
+                </div>
+                <div className="text-right text-xs">
+                  <span className="text-zinc-400 block">Wholesale Unit</span>
+                  <span className="text-base font-bold text-emerald-400">${wPrice.toFixed(2)}</span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                {p.variants.map((v) => (
+                  <div key={v.id} className="bg-zinc-950 border border-zinc-800 rounded-lg p-3">
+                    <div className="flex justify-between text-xs mb-1.5">
+                      <span className="font-bold text-white">{v.sizeLabel}</span>
+                      <span className="text-zinc-500">Avail: {v.stockOnHand}</span>
+                    </div>
+                    <input
+                      type="number"
+                      min={0}
+                      max={v.stockOnHand}
+                      value={quantities[v.id] || ''}
+                      placeholder="0"
+                      onChange={(e) =>
+                        setQuantities({ ...quantities, [v.id]: Math.max(0, Number(e.target.value)) })
+                      }
+                      className="w-full bg-zinc-900 border border-zinc-700 rounded p-1.5 text-xs text-center font-bold text-amber-300"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="bg-[#0C0C0F] border border-amber-500/40 rounded-xl p-5 flex flex-wrap justify-between items-center gap-4">
+        <div className="flex gap-6 text-xs">
+          <div><span className="text-zinc-500 block">Total Bulk Units</span><span className="text-lg font-bold text-white">{totalUnits}</span></div>
+          <div><span className="text-zinc-500 block">Wholesale Total</span><span className="text-lg font-bold text-emerald-400">${estimatedUSD.toLocaleString()}</span></div>
+          <div><span className="text-zinc-500 block">50% Deposit Due</span><span className="text-lg font-bold text-amber-400">${(estimatedUSD * 0.5).toLocaleString()}</span></div>
+        </div>
+        <button
+          onClick={submitBulkOrder}
+          disabled={submitting || totalUnits === 0}
+          className="bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-black font-bold px-6 py-2.5 rounded-lg text-xs uppercase tracking-wider"
+        >
+          {submitting ? 'Submitting Matrix...' : 'Submit B2B Matrix Order'}
+        </button>
+      </div>
+    </div>
+  );
+}
+--- StaffGateModal.tsx ---
+'use client';
+
+import React, { useState } from 'react';
+
+export interface StaffSession {
+  name: string;
+  role: 'SUPER_ADMIN' | 'MASTER_TAILOR' | 'SHOWROOM_STYLIST';
+}
+
+const STAFF_DIRECTORY: Record<string, StaffSession> = {
+  '2026': { name: 'Ex-ACD Creative Director', role: 'SUPER_ADMIN' },
+  '1111': { name: 'Master Tailor Kwame', role: 'MASTER_TAILOR' },
+  '2222': { name: 'Osu Showroom Stylist', role: 'SHOWROOM_STYLIST' },
+};
+
+export function StaffGateModal({
+  open,
+  onClose,
+  onUnlock,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onUnlock: (session: StaffSession) => void;
+}) {
+  const [pin, setPin] = useState('');
+  const [error, setError] = useState('');
+
+  if (!open) return null;
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const match = STAFF_DIRECTORY[pin.trim()];
+    if (!match) {
+      setError('Invalid Accra Staff PIN. Try 2026 (Admin), 1111 (Tailor), or 2222 (Stylist).');
+      return;
+    }
+    setPin('');
+    setError('');
+    onUnlock(match);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <form onSubmit={submit} className="bg-[#0C0C0F] border border-zinc-800 rounded-2xl p-6 w-full max-w-sm space-y-4">
+        <div className="flex justify-between items-center border-b border-zinc-800 pb-3">
+          <div>
+            <span className="text-[10px] uppercase tracking-widest text-amber-400 font-bold">Accra Internal Access</span>
+            <h2 className="text-base font-bold text-white">Ex-ACD Staff &amp; Atelier PIN</h2>
+          </div>
+          <button type="button" onClick={onClose} className="text-zinc-400 hover:text-white text-sm">✕</button>
+        </div>
+
+        <input
+          type="password"
+          maxLength={6}
+          autoFocus
+          placeholder="Enter 4-digit Staff PIN..."
+          value={pin}
+          onChange={(e) => setPin(e.target.value)}
+          className="w-full bg-zinc-950 border border-zinc-700 rounded-lg p-3 text-center text-lg tracking-[0.5em] font-mono text-amber-400"
+        />
+
+        {error && <p className="text-xs text-red-400">{error}</p>}
+
+        <div className="text-[11px] text-zinc-500 bg-zinc-950 border border-zinc-800/80 rounded-lg p-3 space-y-1">
+          <p><strong className="text-zinc-300">2026</strong> — Creative Director (Full ERP &amp; Studio)</p>
+          <p><strong className="text-zinc-300">1111</strong> — Master Tailor Kwame (Atelier &amp; Vault)</p>
+          <p><strong className="text-zinc-300">2222</strong> — Showroom Stylist (POS &amp; Wholesale)</p>
+        </div>
+
+        <button className="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold py-2.5 rounded-lg text-xs uppercase tracking-wider">
+          Unlock Internal Workspace
+        </button>
+      </form>
+    </div>
+  );
+}

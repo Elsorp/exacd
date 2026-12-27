@@ -1,0 +1,222 @@
+{
+  "qa": {},
+  "logistics": {},
+  "concierge": [],
+  "hr": [
+    {
+      "id": "EXACD-001",
+      "name": "Ex-ACD Creative Director",
+      "department": "Executive & Management",
+      "email": "director@ex-acd.com",
+      "shift": "09:00 - 18:00",
+      "salaryGHS": 14500,
+      "status": "ON_DUTY"
+    },
+    {
+      "id": "EXACD-002",
+      "name": "Master Tailor Kwame",
+      "department": "Atelier & Tailoring",
+      "email": "tailor@ex-acd.com",
+      "shift": "08:30 - 17:30",
+      "salaryGHS": 7800,
+      "status": "ON_DUTY"
+    },
+    {
+      "id": "EXACD-003",
+      "name": "Head of Textiles & Sourcing",
+      "department": "Textiles & Sourcing",
+      "email": "inventory@ex-acd.com",
+      "shift": "08:30 - 17:30",
+      "salaryGHS": 6500,
+      "status": "ON_DUTY"
+    },
+    {
+      "id": "EXACD-004",
+      "name": "Osu Showroom Lead Stylist",
+      "department": "Osu Showroom & VIP",
+      "email": "showroom@ex-acd.com",
+      "shift": "10:00 - 19:00",
+      "salaryGHS": 6200,
+      "status": "ON_DUTY"
+    },
+    {
+      "id": "EXACD-005",
+      "name": "Global Wholesale Director",
+      "department": "Global B2B Wholesale",
+      "email": "wholesale@ex-acd.com",
+      "shift": "09:00 - 18:00",
+      "salaryGHS": 9200,
+      "status": "ON_DUTY"
+    },
+    {
+      "id": "EXACD-006",
+      "name": "Accra Finance Controller",
+      "department": "Finance & Treasury",
+      "email": "finance@ex-acd.com",
+      "shift": "09:00 - 17:00",
+      "salaryGHS": 8500,
+      "status": "ON_DUTY"
+    },
+    {
+      "id": "EXACD-007",
+      "name": "Ex-ACD Academy Dean",
+      "department": "Fashion Academy",
+      "email": "academy@ex-acd.com",
+      "shift": "09:00 - 17:00",
+      "salaryGHS": 7400,
+      "status": "ON_DUTY"
+    },
+    {
+      "id": "EXACD-008",
+      "name": "Osu QA & Finishing Lead",
+      "department": "Quality Control & Finishing",
+      "email": "qa@ex-acd.com",
+      "shift": "09:00 - 18:00",
+      "salaryGHS": 5400,
+      "status": "ON_DUTY"
+    },
+    {
+      "id": "EXACD-009",
+      "name": "Accra Dispatch Coordinator",
+      "department": "Logistics & Dispatch",
+      "email": "logistics@ex-acd.com",
+      "shift": "09:00 - 18:00",
+      "salaryGHS": 4800,
+      "status": "ON_DUTY"
+    },
+    {
+      "id": "EXACD-010",
+      "name": "VIP Concierge Lead",
+      "department": "Customer Care & Concierge",
+      "email": "concierge@ex-acd.com",
+      "shift": "10:00 - 19:00",
+      "salaryGHS": 5100,
+      "status": "ON_DUTY"
+    },
+    {
+      "id": "EXACD-011",
+      "name": "HR & People Operations Lead",
+      "department": "Human Resources & Payroll",
+      "email": "hr@ex-acd.com",
+      "shift": "09:00 - 17:00",
+      "salaryGHS": 6800,
+      "status": "ON_DUTY"
+    },
+    {
+      "id": "EXACD-012",
+      "name": "Runway PR & Brand Manager",
+      "department": "Marketing, PR & Runway",
+      "email": "marketing@ex-acd.com",
+      "shift": "09:30 - 18:30",
+      "salaryGHS": 7100,
+      "status": "ON_DUTY"
+    }
+  ],
+  "marketing": [
+    {
+      "id": "CMP-01",
+      "title": "Accra Heritage & Street 2027 Private Trunk Show",
+      "city": "Osu Flagship, Accra",
+      "date": "2027-01-24",
+      "rsvps": 84,
+      "status": "LIVE"
+    },
+    {
+      "id": "CMP-02",
+      "title": "London Fashion Week - Bonwire Silk Capsule",
+      "city": "Mayfair, London",
+      "date": "2027-02-20",
+      "rsvps": 140,
+      "status": "PLANNING"
+    },
+    {
+      "id": "CMP-03",
+      "title": "Paris Showroom Buyer Preview & Press Day",
+      "city": "Le Marais, Paris",
+      "date": "2027-03-04",
+      "rsvps": 62,
+      "status": "PLANNING"
+    }
+  ],
+  "visitorCount": 14282,
+  "looms": [
+    {
+      "id": "LOOM-01",
+      "batchCode": "BNW-2027-01",
+      "weavePattern": "Asasia Royal Gold & Obsidian Silk",
+      "originTown": "Bonwire, Ashanti",
+      "masterWeaver": "Nana Yaw Mensah",
+      "stripsCompleted": 18,
+      "stripsTarget": 24,
+      "dyeType": "Natural Gold & Indigo Silk",
+      "status": "WEAVING"
+    },
+    {
+      "id": "LOOM-02",
+      "batchCode": "AGT-2027-02",
+      "weavePattern": "Adanudo Ceremonial Ewe Strip",
+      "originTown": "Agotime-Kpetoe, Volta",
+      "masterWeaver": "Togbe Kwasi",
+      "stripsCompleted": 24,
+      "stripsTarget": 24,
+      "dyeType": "Organic Cotton & Raw Silk",
+      "status": "READY_FOR_ATELIER"
+    },
+    {
+      "id": "LOOM-03",
+      "batchCode": "TML-2027-03",
+      "weavePattern": "Heavyweight Indigo Fugu Strip",
+      "originTown": "Tamale, Northern",
+      "masterWeaver": "Ibrahim Abdulai",
+      "stripsCompleted": 9,
+      "stripsTarget": 20,
+      "dyeType": "Fermented Natural Indigo",
+      "status": "DYEING"
+    }
+  ],
+  "investors": [],
+  "vendors": [
+    {
+      "id": "VND-01",
+      "shopName": "Bonwire Royal Looms Guild",
+      "ownerName": "Nana Yaw Mensah",
+      "location": "Bonwire, Ashanti Region",
+      "phone": "+233244551100",
+      "category": "Handwoven Kente & Textiles",
+      "productTitle": "24-Strip Asasia Royal Silk Kente Cloth (Full Piece)",
+      "priceGHS": 3800,
+      "priceUSD": 265,
+      "description": "Authentic double-weave Bonwire silk Kente cloth hand-loomed over 21 days with gold metallic accents.",
+      "approved": true,
+      "createdAt": "2026-12-18T10:00:00.000Z"
+    },
+    {
+      "id": "VND-02",
+      "shopName": "Krobo Heritage Glass & Brass",
+      "ownerName": "Akosua Tetteh",
+      "location": "Odumase-Krobo, Eastern Region",
+      "phone": "+233208844220",
+      "category": "Artisan Jewelry & Accessories",
+      "productTitle": "Recycled Powder-Glass & Lost-Wax Brass Collar Set",
+      "priceGHS": 650,
+      "priceUSD": 48,
+      "description": "Hand-kilned Krobo powder-glass beads paired with Ashanti lost-wax cast brass pendants.",
+      "approved": true,
+      "createdAt": "2026-12-19T12:00:00.000Z"
+    },
+    {
+      "id": "VND-03",
+      "shopName": "Tamale Smock & Fugu Collective",
+      "ownerName": "Ibrahim Abdulai",
+      "location": "Tamale, Northern Region",
+      "phone": "+233249912345",
+      "category": "Northern Fugu & Batakari",
+      "productTitle": "Hand-Spun Indigo Strip Fugu Tunic & Hat",
+      "priceGHS": 1450,
+      "priceUSD": 105,
+      "description": "Heavyweight hand-loomed northern cotton strip smock with intricate hand-embroidered neckline.",
+      "approved": true,
+      "createdAt": "2026-12-20T14:00:00.000Z"
+    }
+  ]
+}

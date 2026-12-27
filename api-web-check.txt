@@ -1,0 +1,479 @@
+﻿=== 1. TAIL OF SCHEMA (Last 35 lines) ===
+  variant              ProductVariant?     @relation(fields: [variantId], references: [id])
+  serializedUnitId     String?             @unique
+  serializedUnit       SerializedUnit?     @relation(fields: [serializedUnitId], references: [id])
+  measurementProfileId String?
+  measurementProfile   MeasurementProfile? @relation(fields: [measurementProfileId], references: [id])
+
+  quantity             Int                 @default(1)
+  unitPrice            Decimal             @db.Decimal(10, 2)
+  customSpecs          Json?
+
+  productionJob        ProductionJob?
+}
+
+model Payment {
+  id        String       @id @default(uuid())
+  orderId   String
+  order     Order        @relation(fields: [orderId], references: [id])
+  gateway   String
+  reference String       @unique
+  currency  CurrencyCode
+  amount    Decimal      @db.Decimal(12, 2)
+  isDeposit Boolean      @default(false)
+  paidAt    DateTime     @default(now())
+}
+
+// ==========================================
+// 6. ATELIER & FACTORY PRODUCTION WORKBENCH
+// ==========================================
+
+model ProductionJob {
+  id               String          @id @default(uuid())
+  jobTicketCode    String          @unique
+  orderItemId      String          @unique
+  orderItem        OrderItem       @relation(fields: [orderItemId], references: [id])
+  assignedTailorId String? }
+
+=== 2. NESTJS CONTROLLERS & SERVICES ===
+--- apps\api\src\main.ts ---
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module.js';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  app.enableCors();
+  const port = process.env.API_PORT || 4200;
+  await app.listen(port);
+  console.log(`Ex-ACD Backend API running on http://localhost:${port}`);
+}
+bootstrap();
+--- apps\api\src\catalog\catalog.controller.ts ---
+import { Body, Controller, Get, Post } from '@nestjs/common';
+import { BigNumber } from '@prisma/orm-postgres/runtime';
+import { CatalogService } from './catalog.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+@Controller('catalog')
+export class CatalogController {
+  constructor(
+    private readonly catalogService: CatalogService,
+    private readonly prisma: PrismaService,
+  ) {}
+
+  @Get('products')
+  getProducts() {
+    return this.catalogService.getAllProducts();
+  }
+
+  @Get('materials')
+  getMaterials() {
+    return this.catalogService.getRawMaterials();
+  }
+
+  @Get('certificates')
+  getCertificates() {
+    return this.catalogService.getCertificates();
+  }
+
+  @Post('products')
+  async createProduct(@Body() body: any) {
+    const slug = `${body.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString().slice(-4)}`;
+    const product = await this.prisma.db.orm.public.Product.create({
+      title: body.title,
+      slug,
+      description: body.description || 'Exotic-Africa Clothing Design Piece',
+      archetype: body.archetype,
+      basePriceGHS: new BigNumber(String(body.basePriceGHS)),
+      basePriceUSD: new BigNumber(String(body.basePriceUSD)),
+      wholesalePriceUSD: body.wholesalePriceUSD ? new BigNumber(String(body.wholesalePriceUSD)) : null,
+      moqWholesale: Number(body.moqWholesale || 1),
+    });
+
+    if (body.archetype === 'RTW_BATCH' || body.archetype === 'ACCESSORY_FOOTWEAR') {
+      const sizes = (body.sizes || 'M,L,XL').split(',').map((s: string) => s.trim()).filter(Boolean);
+      for (const sz of sizes) {
+        await this.prisma.db.orm.public.ProductVariant.create({
+          productId: product.id,
+          sku: `EXACD-${slug.slice(0, 8).toUpperCase()}-${sz.toUpperCase()}`,
+          colorName: body.colorName || 'Signature Black',
+          sizeLabel: sz,
+          stockOnHand: Number(body.initialStock || 10),
+        });
+      }
+    } else if (body.archetype === 'LUXURY_SERIALIZED') {
+      const count = Math.min(20, Math.max(1, Number(body.editionTotal || 5)));
+      for (let i = 1; i <= count; i++) {
+        await this.prisma.db.orm.public.SerializedUnit.create({
+          productId: product.id,
+          serialNumber: `EXACD-LUX-${Date.now().toString().slice(-3)}-${String(i).padStart(3, '0')}/${String(count).padStart(3, '0')}`,
+          editionNumber: i,
+          editionTotal: count,
+          sizeLabel: 'M',
+        });
+      }
+    }
+    return product;
+  }
+
+  @Post('materials')
+  createMaterial(@Body() body: any) {
+    return this.prisma.db.orm.public.RawMaterial.create({
+      code: body.code || `MAT-${Date.now().toString().slice(-5)}`,
+      name: body.name,
+      type: body.type || 'FABRIC_BOLT',
+      unitOfMeasure: body.unitOfMeasure || 'YARDS',
+      quantityOnHand: new BigNumber(String(body.quantityOnHand)),
+      reorderLevel: new BigNumber(String(body.reorderLevel || 10)),
+      costPerUnitGHS: new BigNumber(String(body.costPerUnitGHS)),
+    });
+  }
+}
+--- apps\api\src\catalog\catalog.service.ts ---
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+@Injectable()
+export class CatalogService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async getAllProducts() {
+    const products = await this.prisma.db.orm.public.Product.all();
+    const variants = await this.prisma.db.orm.public.ProductVariant.all();
+    const serializedUnits = await this.prisma.db.orm.public.SerializedUnit.all();
+    const bomItems = await this.prisma.db.orm.public.BillOfMaterial.all();
+    const rawMaterials = await this.prisma.db.orm.public.RawMaterial.all();
+
+    return products.map((product) => ({
+      ...product,
+      variants: variants.filter((v) => v.productId === product.id),
+      serializedUnits: serializedUnits.filter((u) => u.productId === product.id),
+      bom: bomItems
+        .filter((b) => b.productId === product.id)
+        .map((b) => ({
+          ...b,
+          material: rawMaterials.find((m) => m.id === b.rawMaterialId) ?? null,
+        })),
+    }));
+  }
+
+  async getRawMaterials() {
+    return this.prisma.db.orm.public.RawMaterial.all();
+  }
+
+  async getCertificates() {
+    const certs = await this.prisma.db.orm.public.DigitalCertificate.all();
+    const units = await this.prisma.db.orm.public.SerializedUnit.all();
+    const products = await this.prisma.db.orm.public.Product.all();
+    const users = await this.prisma.db.orm.public.User.all();
+
+    return certs.map((c) => {
+      const unit = units.find((u) => u.id === c.serializedUnitId) ?? null;
+      const product = unit ? products.find((p) => p.id === unit.productId) ?? null : null;
+      const owner = users.find((u) => u.id === c.ownerId) ?? null;
+      return {
+        ...c,
+        serialNumber: unit?.serialNumber ?? 'UNKNOWN',
+        editionLabel: unit ? `Edition ${unit.editionNumber} of ${unit.editionTotal}` : '',
+        productTitle: product?.title ?? 'Ex-ACD Runway Piece',
+        ownerName: owner?.fullName ?? 'Private Collector',
+      };
+    });
+  }
+}
+--- apps\api\src\measurements\measurements.controller.ts ---
+import { Body, Controller, Get, Post } from '@nestjs/common';
+import { BigNumber } from '@prisma/orm-postgres/runtime';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+@Controller('measurements')
+export class MeasurementsController {
+  constructor(private readonly prisma: PrismaService) {}
+
+  @Get()
+  getAll() {
+    return this.prisma.db.orm.public.MeasurementProfile.all();
+  }
+
+  @Post()
+  async create(@Body() body: Record<string, any>) {
+    const decimalFields = [
+      'neck', 'chest', 'waist', 'hips', 'shoulderWidth', 'sleeveLength',
+      'bicep', 'wrist', 'shirtLength', 'jacketLength', 'inseam',
+      'outseam', 'thigh', 'calf', 'footLength',
+    ];
+    const data: Record<string, any> = {
+      userId: body.userId,
+      profileLabel: body.profileLabel || 'Standard Tailoring Profile',
+      unit: body.unit || 'CM',
+      postureNotes: body.postureNotes || '',
+    };
+    for (const f of decimalFields) {
+      if (body[f] !== undefined && body[f] !== '') {
+        data[f] = new BigNumber(String(body[f]));
+      }
+    }
+    return this.prisma.db.orm.public.MeasurementProfile.create(data as any);
+  }
+}
+--- apps\api\src\pos\pos.controller.ts ---
+import { Body, Controller, Get, Post } from '@nestjs/common';
+import { BigNumber } from '@prisma/orm-postgres/runtime';
+import { OrdersService, type CreateOrderItemDto } from '../orders/orders.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+@Controller('pos')
+export class PosController {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly ordersService: OrdersService,
+  ) {}
+
+  @Get('clients')
+  getClients() {
+    return this.prisma.db.orm.public.User.all();
+  }
+
+  @Post('clients')
+  createWalkInClient(@Body() body: { fullName: string; phone: string; email?: string }) {
+    const email = body.email || `walkin.${Date.now()}@ex-acd.local`;
+    return this.prisma.db.orm.public.User.create({
+      fullName: body.fullName,
+      phone: body.phone,
+      email,
+      passwordHash: 'walkin_pos_account',
+      role: 'CUSTOMER',
+      preferredCurrency: 'GHS',
+    });
+  }
+
+  @Post('checkout')
+  async posCheckout(
+    @Body()
+    body: {
+      customerId: string;
+      currency: 'GHS' | 'USD';
+      gateway: 'MOMO_DIRECT' | 'CARD_POS' | 'CASH_POS';
+      depositAmount: number;
+      items: CreateOrderItemDto[];
+    },
+  ) {
+    const created = await this.ordersService.createPolymorphicOrder({
+      customerId: body.customerId,
+      channel: 'SHOWROOM_POS',
+      currency: body.currency,
+      items: body.items,
+    });
+
+    const paid = new BigNumber(String(body.depositAmount));
+    const total = new BigNumber(created.order.totalAmount.toString());
+    const isDeposit = paid.isLessThan(total);
+
+    await this.prisma.db.orm.public.Order.where({ id: created.order.id }).updateFirst({
+      amountPaid: paid,
+      status: isDeposit ? 'PENDING_DEPOSIT' : 'CONFIRMED',
+    });
+
+    await this.prisma.db.orm.public.Payment.create({
+      orderId: created.order.id,
+      gateway: body.gateway,
+      reference: `POS-${Date.now()}`,
+      currency: body.currency,
+      amount: paid,
+      isDeposit,
+    });
+
+    return { ...created, amountPaid: paid.toString(), isDeposit };
+  }
+}
+
+=== 3. FRONTEND ENV & PAGE.TSX ===
+--- apps\web\.env.local ---
+NEXT_PUBLIC_API_URL="http://localhost:4200"
+--- apps\web\src\app\page.tsx ---
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { CertificateVault } from './CertificateVault';
+import { ErpTab } from './ErpTab';
+import { KanbanBoard } from './KanbanBoard';
+import { MeasurementVault } from './MeasurementVault';
+import { SaasShell, type SaasView } from './SaasShell';
+import { ShowroomPos } from './ShowroomPos';
+import { StaffGateModal, type StaffSession } from './StaffGateModal';
+import { StudioAdmin } from './StudioAdmin';
+import { WholesalePortal } from './WholesalePortal';
+import type { Currency, OrderRecord, Product, RawMaterial } from './types';
+
+const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4200';
+
+export default function Home() {
+  const [view, setView] = useState<SaasView>('STOREFRONT');
+  const [currency, setCurrency] = useState<Currency>('GHS');
+  const [staff, setStaff] = useState<StaffSession | null>(null);
+  const [gateOpen, setGateOpen] = useState(false);
+
+  const [products, setProducts] = useState<Product[]>([]);
+  const [materials, setMaterials] = useState<RawMaterial[]>([]);
+  const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [profiles, setProfiles] = useState<any[]>([]);
+  const [clients, setClients] = useState<any[]>([]);
+  const [certificates, setCertificates] = useState<any[]>([]);
+  const [choice, setChoice] = useState<Record<string, string>>({});
+  const [selectedProfile, setSelectedProfile] = useState<string>('');
+  const [toast, setToast] = useState<string | null>(null);
+
+  const load = async () => {
+    const [p, m, o, mp, cl, coa] = await Promise.all([
+      fetch(`${API}/catalog/products`).then((r) => r.json()),
+      fetch(`${API}/catalog/materials`).then((r) => r.json()),
+      fetch(`${API}/orders`).then((r) => r.json()),
+      fetch(`${API}/measurements`).then((r) => r.json()),
+      fetch(`${API}/pos/clients`).then((r) => r.json()),
+      fetch(`${API}/catalog/certificates`).then((r) => r.json()),
+    ]);
+    setProducts(Array.isArray(p) ? p : []);
+    setMaterials(Array.isArray(m) ? m : []);
+    setOrders(Array.isArray(o) ? o : []);
+    setProfiles(Array.isArray(mp) ? mp : []);
+    setClients(Array.isArray(cl) ? cl : []);
+    setCertificates(Array.isArray(coa) ? coa : []);
+    if (Array.isArray(mp) && mp[0] && !selectedProfile) setSelectedProfile(mp[0].id);
+
+    const defaults: Record<string, string> = {};
+    (Array.isArray(p) ? p : []).forEach((item: Product) => {
+      if (item.variants?.[0]) defaults[item.id] = item.variants[0].id;
+      const openUnit = item.serializedUnits?.find((u) => !u.isSold);
+      if (openUnit) defaults[item.id] = openUnit.id;
+    });
+    setChoice((prev) => ({ ...defaults, ...prev }));
+  };
+
+  useEffect(() => { load(); }, []);
+
+  const buy = async (p: Product) => {
+    const customerId = clients[0]?.id || orders[0]?.customerId;
+    if (!customerId) return setToast('No customer ID found');
+    const item: Record<string, unknown> = { productId: p.id, quantity: 1 };
+    if (p.archetype === 'RTW_BATCH' || p.archetype === 'ACCESSORY_FOOTWEAR') item.variantId = choice[p.id];
+    if (p.archetype === 'LUXURY_SERIALIZED') item.serializedUnitId = choice[p.id];
+    if (p.archetype === 'BESPOKE_MTO') {
+      item.measurementProfileId = selectedProfile || undefined;
+      item.customSpecs = { notes: choice[p.id] || 'Accra Atelier Tailoring' };
+    }
+
+    const res = await fetch(`${API}/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ customerId, channel: 'B2C_ONLINE', currency, items: [item] }),
+    });
+    const data = await res.json();
+    if (!res.ok) return setToast(data.message || 'Order error');
+    setToast(`Order ${data.order.orderNumber} confirmed!`);
+    await load();
+  };
+
+  const advanceJob = async (jobId: string, nextStage: string) => {
+    await fetch(`${API}/orders/jobs/${jobId}/stage`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stage: nextStage }),
+    });
+    setToast(`Atelier job advanced to ${nextStage}`);
+    await load();
+  };
+
+  const stats = {
+    revenueGHS: orders.reduce((sum, o) => sum + Number(o.totalAmount || 0), 0),
+    activeJobs: orders.flatMap((o) => o.items).filter((i) => i.productionJob).length,
+    lowMaterials: materials.filter((m) => Number(m.quantityOnHand) < 15).length,
+    totalOrders: orders.length,
+  };
+
+  return (
+    <>
+      <StaffGateModal
+        open={gateOpen}
+        onClose={() => setGateOpen(false)}
+        onUnlock={(session) => {
+          setStaff(session);
+          setGateOpen(false);
+          setToast(`Unlocked internal workspace as ${session.name} (${session.role})`);
+        }}
+      />
+
+      <SaasShell
+        view={view}
+        setView={setView}
+        currency={currency}
+        setCurrency={setCurrency}
+        stats={stats}
+        staff={staff}
+        onOpenGate={() => setGateOpen(true)}
+        onLockStaff={() => {
+          setStaff(null);
+          setView('STOREFRONT');
+          setToast('Staff ERP locked. Returned to public storefront.');
+        }}
+      >
+        {toast && (
+          <div className="mb-6 p-3 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs flex justify-between">
+            <span>{toast}</span>
+            <button onClick={() => setToast(null)}>?</button>
+          </div>
+        )}
+
+        {view === 'STOREFRONT' && (
+          <div className="grid md:grid-cols-2 gap-6">
+            {products.map((p) => (
+              <article key={p.id} className="bg-[#0C0C0F] border border-zinc-800 rounded-xl p-6 flex flex-col justify-between">
+                <div>
+                  <div className="flex justify-between mb-2">
+                    <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-zinc-900 text-amber-400">{p.archetype}</span>
+                    <span className="text-lg font-bold">{currency === 'GHS' ? `?${Number(p.basePriceGHS).toLocaleString()}` : `$${Number(p.basePriceUSD).toLocaleString()}`}</span>
+                  </div>
+                  <h2 className="text-lg font-semibold text-white">{p.title}</h2>
+                  <p className="text-sm text-zinc-400 mt-1 mb-4">{p.description}</p>
+                  {(p.archetype === 'RTW_BATCH' || p.archetype === 'ACCESSORY_FOOTWEAR') && (
+                    <select value={choice[p.id] || ''} onChange={(e) => setChoice({ ...choice, [p.id]: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 text-xs">
+                      {p.variants.map((v) => <option key={v.id} value={v.id}>{v.sizeLabel} ({v.colorName}) — {v.stockOnHand} left</option>)}
+                    </select>
+                  )}
+                  {p.archetype === 'LUXURY_SERIALIZED' && (
+                    <select value={choice[p.id] || ''} onChange={(e) => setChoice({ ...choice, [p.id]: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 text-xs">
+                      {p.serializedUnits.map((u) => <option key={u.id} value={u.id} disabled={u.isSold}>{u.serialNumber} — {u.isSold ? 'SOLD' : 'AVAILABLE'}</option>)}
+                    </select>
+                  )}
+                  {p.archetype === 'BESPOKE_MTO' && (
+                    <div className="space-y-2">
+                      <select value={selectedProfile} onChange={(e) => setSelectedProfile(e.target.value)} className="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 text-xs">
+                        <option value="">-- Select Saved Measurement Profile ({profiles.length}) --</option>
+                        {profiles.map((mp) => <option key={mp.id} value={mp.id}>{mp.profileLabel} ({mp.unit})</option>)}
+                      </select>
+                      <input type="text" placeholder="Bespoke tailoring notes..." value={choice[p.id] || ''} onChange={(e) => setChoice({ ...choice, [p.id]: e.target.value })} className="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-2.5 text-xs" />
+                    </div>
+                  )}
+                </div>
+                <button onClick={() => buy(p)} className="mt-5 w-full bg-amber-500 hover:bg-amber-400 text-black font-bold py-2.5 rounded-lg text-xs uppercase tracking-wider">Order Now</button>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {view === 'POS' && <ShowroomPos clients={clients} products={products} currency={currency} apiUrl={API} onSuccess={(msg) => { setToast(msg); load(); }} />}
+        {view === 'WHOLESALE' && <WholesalePortal products={products} customerId={clients[0]?.id} apiUrl={API} onOrderPlaced={(msg) => { setToast(msg); load(); }} />}
+        {view === 'MEASUREMENTS' && <MeasurementVault profiles={profiles} customerId={clients[0]?.id} apiUrl={API} onSaved={() => { setToast('15-Point Measurement Profile saved!'); load(); }} />}
+        {view === 'COA' && <CertificateVault certificates={certificates} />}
+        {view === 'KANBAN' && <KanbanBoard orders={orders} onAdvance={advanceJob} />}
+        {(view === 'MATERIALS' || view === 'ORDERS') && <ErpTab materials={materials} orders={orders} />}
+        {view === 'STUDIO' && <StudioAdmin apiUrl={API} onCreated={(msg) => { setToast(msg); load(); }} />}
+      </SaasShell>
+    </>
+  );
+}
+
+=== 4. TEST API BUILD ===
+
+> api@0.0.1 build
+> nest build
+

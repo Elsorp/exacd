@@ -1,0 +1,270 @@
+﻿=== 1. ENVIRONMENT & VERSIONS ===
+Node: v26.14.0
+NPM:  11.21.3
+Prisma CLI: Γ£ÿ [CLI.UNKNOWN_COMMAND] No command registered for `-v`, did you mean `dev`? ΓåÆ List every command: prisma --help Prisma agent skills are out of date (installed @prisma/orm-postgres 8.0.0-rc.29, synced none). Run: prisma skills sync
+
+=== 2. FOLDER & FILE STRUCTURE (Excluding node_modules & .git) ===
+.\apps
+.\migrations
+.\prisma
+.\src
+.\.env
+.\.env.example
+.\package-lock.json
+.\package.json
+.\prisma-8.md
+.\prisma.config.ts
+.\tsconfig.json
+.\apps\api
+.\apps\web
+.\apps\api\dist
+.\apps\api\src
+.\apps\api\test
+.\apps\api\.env
+.\apps\api\.oxlintrc.json
+.\apps\api\.prettierrc
+.\apps\api\AGENTS.md
+.\apps\api\nest-cli.json
+.\apps\api\package-lock.json
+.\apps\api\package.json
+.\apps\api\README.md
+.\apps\api\tsconfig.build.json
+.\apps\api\tsconfig.build.tsbuildinfo
+.\apps\api\tsconfig.json
+.\apps\api\vitest.config.e2e.ts
+.\apps\api\vitest.config.ts
+.\apps\api\dist\catalog
+.\apps\api\dist\measurements
+.\apps\api\dist\orders
+.\apps\api\dist\pos
+.\apps\api\dist\prisma
+.\apps\api\dist\app.controller.d.ts
+.\apps\api\dist\app.controller.js
+.\apps\api\dist\app.controller.js.map
+.\apps\api\dist\app.module.d.ts
+.\apps\api\dist\app.module.js
+.\apps\api\dist\app.module.js.map
+.\apps\api\dist\app.service.d.ts
+.\apps\api\dist\app.service.js
+.\apps\api\dist\app.service.js.map
+.\apps\api\dist\main.d.ts
+.\apps\api\dist\main.js
+.\apps\api\dist\main.js.map
+.\apps\api\dist\catalog\catalog.controller.d.ts
+.\apps\api\dist\catalog\catalog.controller.js
+.\apps\api\dist\catalog\catalog.controller.js.map
+.\apps\api\dist\catalog\catalog.service.d.ts
+.\apps\api\dist\catalog\catalog.service.js
+.\apps\api\dist\catalog\catalog.service.js.map
+.\apps\api\dist\measurements\measurements.controller.d.ts
+.\apps\api\dist\measurements\measurements.controller.js
+.\apps\api\dist\measurements\measurements.controller.js.map
+.\apps\api\dist\orders\orders.controller.d.ts
+.\apps\api\dist\orders\orders.controller.js
+.\apps\api\dist\orders\orders.controller.js.map
+.\apps\api\dist\orders\orders.service.d.ts
+.\apps\api\dist\orders\orders.service.js
+.\apps\api\dist\orders\orders.service.js.map
+.\apps\api\dist\pos\pos.controller.d.ts
+.\apps\api\dist\pos\pos.controller.js
+.\apps\api\dist\pos\pos.controller.js.map
+.\apps\api\dist\prisma\contract.json
+.\apps\api\dist\prisma\prisma.service.d.ts
+.\apps\api\dist\prisma\prisma.service.js
+.\apps\api\dist\prisma\prisma.service.js.map
+.\apps\api\src\catalog
+.\apps\api\src\measurements
+.\apps\api\src\orders
+.\apps\api\src\pos
+.\apps\api\src\prisma
+.\apps\api\src\app.controller.spec.ts
+.\apps\api\src\app.controller.ts
+.\apps\api\src\app.module.ts
+.\apps\api\src\app.service.ts
+.\apps\api\src\main.ts
+.\apps\api\src\catalog\catalog.controller.ts
+.\apps\api\src\catalog\catalog.service.ts
+.\apps\api\src\measurements\measurements.controller.ts
+.\apps\api\src\orders\orders.controller.ts
+.\apps\api\src\orders\orders.service.ts
+.\apps\api\src\pos\pos.controller.ts
+.\apps\api\src\prisma\contract.d.ts
+.\apps\api\src\prisma\contract.json
+.\apps\api\src\prisma\prisma.service.ts
+.\apps\api\test\app.e2e-spec.ts
+.\apps\web\.next
+.\apps\web\public
+.\apps\web\src
+.\apps\web\.env.local
+.\apps\web\AGENTS.md
+.\apps\web\eslint.config.mjs
+.\apps\web\next-env.d.ts
+.\apps\web\next.config.ts
+.\apps\web\package-lock.json
+.\apps\web\package.json
+.\apps\web\README.md
+.\apps\web\tsconfig.json
+.\apps\web\.next\dev
+.\apps\web\.next\types
+.\apps\web\.next\dev\build
+.\apps\web\.next\dev\cache
+.\apps\web\.next\dev\logs
+.\apps\web\.next\dev\server
+.\apps\web\.next\dev\static
+.\apps\web\.next\dev\types
+.\apps\web\.next\dev\build-manifest.json
+.\apps\web\.next\dev\fallback-build-manifest.json
+.\apps\web\.next\dev\lock
+.\apps\web\.next\dev\package.json
+.\apps\web\.next\dev\prerender-manifest.json
+.\apps\web\.next\dev\routes-manifest.json
+.\apps\web\.next\dev\trace
+.\apps\web\.next\dev\turbopack
+.\apps\web\.next\types\cache-life.d.ts
+.\apps\web\.next\types\root-params.d.ts
+.\apps\web\.next\types\routes.d.ts
+.\apps\web\.next\types\validator.ts
+.\apps\web\public\file.svg
+.\apps\web\public\globe.svg
+.\apps\web\public\next.svg
+.\apps\web\public\vercel.svg
+.\apps\web\public\window.svg
+.\apps\web\src\app
+.\apps\web\src\app\CertificateVault.tsx
+.\apps\web\src\app\ErpTab.tsx
+.\apps\web\src\app\favicon.ico
+.\apps\web\src\app\globals.css
+.\apps\web\src\app\KanbanBoard.tsx
+.\apps\web\src\app\layout.tsx
+.\apps\web\src\app\MeasurementVault.tsx
+.\apps\web\src\app\page.tsx
+.\apps\web\src\app\SaasShell.tsx
+.\apps\web\src\app\ShowroomPos.tsx
+.\apps\web\src\app\StaffGateModal.tsx
+.\apps\web\src\app\StudioAdmin.tsx
+.\apps\web\src\app\types.ts
+.\apps\web\src\app\WholesalePortal.tsx
+.\migrations\app
+.\migrations\snapshots
+.\migrations\app\refs
+.\migrations\app\refs\db.json
+.\migrations\snapshots\798a135c9e42863f5b24e39ad87eb4ed81671d30495d3961bb4e1141f432ad41
+.\migrations\snapshots\798a135c9e42863f5b24e39ad87eb4ed81671d30495d3961bb4e1141f432ad41\contract.d.ts
+.\migrations\snapshots\798a135c9e42863f5b24e39ad87eb4ed81671d30495d3961bb4e1141f432ad41\contract.json
+.\prisma\schema.prisma
+.\prisma\seed.ts
+.\src\prisma
+.\src\prisma\contract.d.ts
+.\src\prisma\contract.json
+.\src\prisma\db.ts
+
+=== 3. REDACTED .ENV CHECK ===
+DATABASE_URL="postgresql://postgres:****@localhost:5432/ex_acd_erp?schema=public"
+
+=== 4. PRISMA CONFIG & TAIL OF SCHEMA ===
+--- prisma.config.ts ---
+import 'dotenv/config';
+import { defineConfig as ormConfig, postgres18, postgresDriver, prisma7Schema } from '@prisma/orm-postgres/config';
+import { definePrismaConfig } from 'prisma/config';
+
+export default definePrismaConfig({
+  orm: ormConfig({
+    contract: prisma7Schema(
+      "prisma/schema.prisma",
+      { requiredCapabilities: [...postgres18, ...postgresDriver] },
+    ),
+    output: "src/prisma",
+    db: {
+      connection: process.env['DATABASE_URL']!,
+    },
+  }),
+});
+--- C:\Users\DELL\Desktop\EX-ACD ERP\prisma\schema.prisma (Last 45 lines) ---
+  payments        Payment[]
+}
+
+model OrderItem {
+  id                   String              @id @default(uuid())
+  orderId              String
+  order                Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  archetype            ProductArchetype
+
+  variantId            String?
+  variant              ProductVariant?     @relation(fields: [variantId], references: [id])
+  serializedUnitId     String?             @unique
+  serializedUnit       SerializedUnit?     @relation(fields: [serializedUnitId], references: [id])
+  measurementProfileId String?
+  measurementProfile   MeasurementProfile? @relation(fields: [measurementProfileId], references: [id])
+
+  quantity             Int                 @default(1)
+  unitPrice            Decimal             @db.Decimal(10, 2)
+  customSpecs          Json?
+
+  productionJob        ProductionJob?
+}
+
+model Payment {
+  id        String       @id @default(uuid())
+  orderId   String
+  order     Order        @relation(fields: [orderId], references: [id])
+  gateway   String
+  reference String       @unique
+  currency  CurrencyCode
+  amount    Decimal      @db.Decimal(12, 2)
+  isDeposit Boolean      @default(false)
+  paidAt    DateTime     @default(now())
+}
+
+// ==========================================
+// 6. ATELIER & FACTORY PRODUCTION WORKBENCH
+// ==========================================
+
+model ProductionJob {
+  id               String          @id @default(uuid())
+  jobTicketCode    String          @unique
+  orderItemId      String          @unique
+  orderItem        OrderItem       @relation(fields: [orderItemId], references: [id])
+  assignedTailorId String? }
+
+=== 5. PRISMA VALIDATION & DB STATUS ===
+node.exe : Γ£ÿ [CLI.V7_COMMAND] `prisma validate` is a 
+Prisma 7 command and is not available in Prisma 8
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program 
+Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Γ£ÿ [CLI.V7_COM 
+   ...ble in Prisma 8:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  why: Prisma 8 has no separate validate command. `contract 
+emit` reports an invalid schema when it runs, and writes the 
+contract files when the schema is valid. To keep using 
+Prisma 7, install its CLI with `npm install --save-dev 
+@prisma/prisma7@7` and run `prisma7 validate`.
+ΓåÆ Read the docs: https://www.prisma.io/docs/cli
+Prisma agent skills are out of date (installed 
+@prisma/orm-postgres 8.0.0-rc.29, synced none). Run: prisma 
+skills sync
+node.exe : Γ£ÿ [CLI.V7_COMMAND] `prisma migrate status` is a 
+Prisma 7 command and is not available in Prisma 8
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program 
+Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Γ£ÿ [CLI.V7_COM 
+   ...ble in Prisma 8:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  why: `migration status` reports which planned migrations 
+the database has applied. While Prisma 7 still owns this 
+project's migrations, install its CLI with `npm install 
+--save-dev @prisma/prisma7@7` and run `prisma7 migrate 
+status` instead.
+ΓåÆ Use the replacement: prisma migration status
+ΓåÆ Read its help: prisma migration status --help
+Prisma agent skills are out of date (installed 
+@prisma/orm-postgres 8.0.0-rc.29, synced none). Run: prisma 
+skills sync

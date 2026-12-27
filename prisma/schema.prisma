@@ -1,0 +1,324 @@
+// use prisma-8
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+// use prisma-8
+// Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
+
+namespace public {
+  model Collection {
+    id           String                        @id(map: "Collection_pkey")
+    dropLaunchAt DateTime(storage: timestamp)?
+    isDrop       Boolean                       @default(false)
+    isWholesale  Boolean                       @default(true)
+    name         String
+    slug         String
+    products     Product[]
+
+    @@index([slug], map: "Collection_slug_key", unique: true)
+  }
+
+  model Product {
+    id                String                            @id(map: "Product_pkey")
+    archetype         pg.enum(ProductArchetype)
+    basePriceGHS      Decimal(precision: 10, scale: 2)
+    basePriceUSD      Decimal(precision: 10, scale: 2)
+    collectionId      String?
+    createdAt         DateTime(storage: timestamp)      @default(now())
+    description       String
+    isActive          Boolean                           @default(true)
+    moqWholesale      Int                               @default(1)
+    slug              String
+    title             String
+    wholesalePriceUSD Decimal(precision: 10, scale: 2)?
+    billOfMaterials   BillOfMaterial[]
+    productVariants   ProductVariant[]
+    serializedUnits   SerializedUnit[]
+    collection        Collection?                       @relation(fields: [collectionId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "Product_collectionId_fkey", index: false)
+
+    @@index([slug], map: "Product_slug_key", unique: true)
+  }
+
+  model RawMaterial {
+    id               String                           @id(map: "RawMaterial_pkey")
+    code             String
+    costPerUnitGHS   Decimal(precision: 10, scale: 2)
+    name             String
+    quantityOnHand   Decimal(precision: 10, scale: 2)
+    quantityReserved Decimal(precision: 10, scale: 2) @default(0)
+    reorderLevel     Decimal(precision: 10, scale: 2)
+    swatchImageUrl   String?
+    _type            pg.enum(RawMaterialType)         @map("type")
+    unitOfMeasure    String
+    billOfMaterials  BillOfMaterial[]
+
+    @@index([code], map: "RawMaterial_code_key", unique: true)
+  }
+
+  model BillOfMaterial {
+    id               String                          @id(map: "BillOfMaterial_pkey")
+    isOptionalSwatch Boolean                         @default(false)
+    productId        String
+    quantityRequired Decimal(precision: 8, scale: 2)
+    rawMaterialId    String
+    product          Product                         @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "BillOfMaterial_productId_fkey", index: false)
+    rawMaterial      RawMaterial                     @relation(fields: [rawMaterialId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "BillOfMaterial_rawMaterialId_fkey", index: false)
+  }
+
+  model SerializedUnit {
+    id                 String              @id(map: "SerializedUnit_pkey")
+    editionNumber      Int
+    editionTotal       Int
+    isSold             Boolean             @default(false)
+    productId          String
+    reservedTerritory  String?
+    serialNumber       String
+    sizeLabel          String?
+    digitalCertificate DigitalCertificate?
+    orderItem          OrderItem?
+    product            Product             @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "SerializedUnit_productId_fkey", index: false)
+
+    @@index([serialNumber], map: "SerializedUnit_serialNumber_key", unique: true)
+  }
+
+  model User {
+    id                  String                       @id(map: "User_pkey")
+    createdAt           DateTime(storage: timestamp) @default(now())
+    email               String
+    fullName            String
+    isActive            Boolean                      @default(true)
+    loyaltyPoints       Int                          @default(0)
+    passwordHash        String
+    phone               String?
+    preferredCurrency   pg.enum(CurrencyCode)        @default("GHS")
+    role                pg.enum(UserRole)            @default("CUSTOMER")
+    updatedAt           DateTime(storage: timestamp)
+    digitalCertificates DigitalCertificate[]
+    fittingAppointments FittingAppointment[]
+    measurementProfiles MeasurementProfile[]
+    productionJobs      ProductionJob[]
+    wholesaleAccount    WholesaleAccount?
+    orders              Order[]                      @relation(name: "Order_customerId_fkey")
+    ordersOrder         Order[]                      @relation(name: "Order_stylistId_fkey")
+
+    @@index([email], map: "User_email_key", unique: true)
+    @@index([phone], map: "User_phone_key", unique: true)
+  }
+
+  model DigitalCertificate {
+    id               String                       @id(map: "DigitalCertificate_pkey")
+    careInstructions String
+    issuedAt         DateTime(storage: timestamp) @default(now())
+    ownerId          String
+    provenanceNotes  String
+    serializedUnitId String
+    owner            User                         @relation(fields: [ownerId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "DigitalCertificate_ownerId_fkey", index: false)
+    serializedUnit   SerializedUnit               @relation(fields: [serializedUnitId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "DigitalCertificate_serializedUnitId_fkey")
+
+    @@index([serializedUnitId], map: "DigitalCertificate_serializedUnitId_key", unique: true)
+  }
+
+  model FittingAppointment {
+    id           String                       @id(map: "FittingAppointment_pkey")
+    customerId   String
+    locationType String
+    notes        String?
+    scheduledFor DateTime(storage: timestamp)
+    status       String                       @default("SCHEDULED")
+    customer     User                         @relation(fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "FittingAppointment_customerId_fkey", index: false)
+  }
+
+  model MeasurementProfile {
+    id            String                           @id(map: "MeasurementProfile_pkey")
+    bicep         Decimal(precision: 5, scale: 2)?
+    calf          Decimal(precision: 5, scale: 2)?
+    chest         Decimal(precision: 5, scale: 2)?
+    footLength    Decimal(precision: 5, scale: 2)?
+    hips          Decimal(precision: 5, scale: 2)?
+    inseam        Decimal(precision: 5, scale: 2)?
+    jacketLength  Decimal(precision: 5, scale: 2)?
+    neck          Decimal(precision: 5, scale: 2)?
+    outseam       Decimal(precision: 5, scale: 2)?
+    postureNotes  String?
+    profileLabel  String
+    shirtLength   Decimal(precision: 5, scale: 2)?
+    shoulderWidth Decimal(precision: 5, scale: 2)?
+    sleeveLength  Decimal(precision: 5, scale: 2)?
+    thigh         Decimal(precision: 5, scale: 2)?
+    unit          String                           @default("CM")
+    updatedAt     DateTime(storage: timestamp)
+    userId        String
+    waist         Decimal(precision: 5, scale: 2)?
+    wrist         Decimal(precision: 5, scale: 2)?
+    orderItems    OrderItem[]
+    user          User                             @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "MeasurementProfile_userId_fkey", index: false)
+  }
+
+  model Order {
+    id              String                           @id(map: "Order_pkey")
+    amountPaid      Decimal(precision: 12, scale: 2) @default(0)
+    channel         pg.enum(OrderChannel)
+    createdAt       DateTime(storage: timestamp)     @default(now())
+    currency        pg.enum(CurrencyCode)            @default("GHS")
+    customerId      String
+    orderNumber     String
+    shippingAddress Json(storage: jsonb)?
+    shippingFee     Decimal(precision: 10, scale: 2) @default(0)
+    status          pg.enum(OrderStatus)             @default("PENDING_DEPOSIT")
+    stylistId       String?
+    subtotal        Decimal(precision: 12, scale: 2)
+    totalAmount     Decimal(precision: 12, scale: 2)
+    updatedAt       DateTime(storage: timestamp)
+    orderItems      OrderItem[]
+    payments        Payment[]
+    customer        User                             @relation(name: "Order_customerId_fkey", fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "Order_customerId_fkey", index: false)
+    stylist         User?                            @relation(name: "Order_stylistId_fkey", fields: [stylistId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "Order_stylistId_fkey", index: false)
+
+    @@index([orderNumber], map: "Order_orderNumber_key", unique: true)
+  }
+
+  model ProductVariant {
+    id               String                            @id(map: "ProductVariant_pkey")
+    colorHex         String?
+    colorName        String
+    priceOverrideGHS Decimal(precision: 10, scale: 2)?
+    priceOverrideUSD Decimal(precision: 10, scale: 2)?
+    productId        String
+    sizeLabel        String
+    sku              String
+    stockOnHand      Int                               @default(0)
+    stockReserved    Int                               @default(0)
+    widthLabel       String?
+    orderItems       OrderItem[]
+    product          Product                           @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "ProductVariant_productId_fkey", index: false)
+
+    @@index([sku], map: "ProductVariant_sku_key", unique: true)
+  }
+
+  model OrderItem {
+    id                   String                           @id(map: "OrderItem_pkey")
+    archetype            pg.enum(ProductArchetype)
+    customSpecs          Json(storage: jsonb)?
+    measurementProfileId String?
+    orderId              String
+    quantity             Int                              @default(1)
+    serializedUnitId     String?
+    unitPrice            Decimal(precision: 10, scale: 2)
+    variantId            String?
+    productionJob        ProductionJob?
+    measurementProfile   MeasurementProfile?              @relation(fields: [measurementProfileId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "OrderItem_measurementProfileId_fkey", index: false)
+    order                Order                            @relation(fields: [orderId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "OrderItem_orderId_fkey", index: false)
+    serializedUnit       SerializedUnit?                  @relation(fields: [serializedUnitId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "OrderItem_serializedUnitId_fkey")
+    variant              ProductVariant?                  @relation(fields: [variantId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "OrderItem_variantId_fkey", index: false)
+
+    @@index([serializedUnitId], map: "OrderItem_serializedUnitId_key", unique: true)
+  }
+
+  model Payment {
+    id        String                           @id(map: "Payment_pkey")
+    amount    Decimal(precision: 12, scale: 2)
+    currency  pg.enum(CurrencyCode)
+    gateway   String
+    isDeposit Boolean                          @default(false)
+    orderId   String
+    paidAt    DateTime(storage: timestamp)     @default(now())
+    reference String
+    order     Order                            @relation(fields: [orderId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "Payment_orderId_fkey", index: false)
+
+    @@index([reference], map: "Payment_reference_key", unique: true)
+  }
+
+  model ProductionJob {
+    id               String                        @id(map: "ProductionJob_pkey")
+    assignedTailorId String?
+    completedAt      DateTime(storage: timestamp)?
+    dueDate          DateTime(storage: timestamp)
+    jobTicketCode    String
+    orderItemId      String
+    stage            pg.enum(ProductionStage)      @default("CONSULTATION")
+    tailorNotes      String?
+    updatedAt        DateTime(storage: timestamp)
+    assignedTailor   User?                         @relation(fields: [assignedTailorId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "ProductionJob_assignedTailorId_fkey", index: false)
+    orderItem        OrderItem                     @relation(fields: [orderItemId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "ProductionJob_orderItemId_fkey")
+
+    @@index([jobTicketCode], map: "ProductionJob_jobTicketCode_key", unique: true)
+    @@index([orderItemId], map: "ProductionJob_orderItemId_key", unique: true)
+  }
+
+  model WholesaleAccount {
+    id                 String                          @id(map: "WholesaleAccount_pkey")
+    city               String
+    companyName        String
+    country            String
+    depositRequiredPct Decimal(precision: 5, scale: 2) @default(50)
+    discountTierPct    Decimal(precision: 5, scale: 2) @default(40)
+    isApproved         Boolean                         @default(false)
+    taxId              String?
+    territoryCode      String
+    userId             String
+    user               User                            @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "WholesaleAccount_userId_fkey")
+
+    @@index([userId], map: "WholesaleAccount_userId_key", unique: true)
+  }
+
+  native_enum CurrencyCode {
+    GHS = "GHS"
+    USD = "USD"
+    GBP = "GBP"
+    EUR = "EUR"
+  }
+
+  native_enum OrderChannel {
+    B2C_ONLINE = "B2C_ONLINE"
+    SHOWROOM_POS = "SHOWROOM_POS"
+    B2B_WHOLESALE = "B2B_WHOLESALE"
+  }
+
+  native_enum OrderStatus {
+    DRAFT = "DRAFT"
+    PENDING_DEPOSIT = "PENDING_DEPOSIT"
+    CONFIRMED = "CONFIRMED"
+    IN_PRODUCTION = "IN_PRODUCTION"
+    READY_FOR_FITTING = "READY_FOR_FITTING"
+    READY_FOR_DISPATCH = "READY_FOR_DISPATCH"
+    SHIPPED = "SHIPPED"
+    DELIVERED = "DELIVERED"
+    CANCELLED = "CANCELLED"
+  }
+
+  native_enum ProductArchetype {
+    RTW_BATCH = "RTW_BATCH"
+    BESPOKE_MTO = "BESPOKE_MTO"
+    LUXURY_SERIALIZED = "LUXURY_SERIALIZED"
+    ACCESSORY_FOOTWEAR = "ACCESSORY_FOOTWEAR"
+  }
+
+  native_enum ProductionStage {
+    CONSULTATION = "CONSULTATION"
+    PATTERN_DRAFTING = "PATTERN_DRAFTING"
+    CUTTING = "CUTTING"
+    SEWING_ASSEMBLY = "SEWING_ASSEMBLY"
+    FIRST_FITTING = "FIRST_FITTING"
+    EMBROIDERY_FINISHING = "EMBROIDERY_FINISHING"
+    QUALITY_CONTROL = "QUALITY_CONTROL"
+    PACKAGING_READY = "PACKAGING_READY"
+  }
+
+  native_enum RawMaterialType {
+    FABRIC_BOLT = "FABRIC_BOLT"
+    LEATHER_HIDE = "LEATHER_HIDE"
+    TRIM_HARDWARE = "TRIM_HARDWARE"
+  }
+
+  native_enum UserRole {
+    CUSTOMER = "CUSTOMER"
+    VIP_CLIENT = "VIP_CLIENT"
+    WHOLESALE_BUYER = "WHOLESALE_BUYER"
+    SHOWROOM_STYLIST = "SHOWROOM_STYLIST"
+    MASTER_TAILOR = "MASTER_TAILOR"
+    INVENTORY_MANAGER = "INVENTORY_MANAGER"
+    SUPER_ADMIN = "SUPER_ADMIN"
+  }
+}
+

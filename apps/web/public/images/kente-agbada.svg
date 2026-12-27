@@ -1,0 +1,21 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#261909"/>
+      <stop offset="100%" stop-color="#120D08"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#g)"/>
+  <g stroke="#F5C256" stroke-opacity="0.28" stroke-width="2" fill="none">
+    <rect x="45" y="45" width="1110" height="660"/>
+    <rect x="70" y="70" width="1060" height="610"/>
+    <line x1="70" y1="220" x2="1130" y2="220"/>
+    <line x1="70" y1="530" x2="1130" y2="530"/>
+    <polygon points="600,140 740,375 600,610 460,375"/>
+    <circle cx="600" cy="375" r="110"/>
+  </g>
+  <text x="600" y="340" text-anchor="middle" fill="#F5C256" font-family="Georgia, serif" font-size="22" letter-spacing="8">BONWIRE 24-STRIP SILK</text>
+  <text x="600" y="395" text-anchor="middle" fill="#FAF7F2" font-family="Georgia, serif" font-size="42" font-weight="bold">ROYAL KENTE THREE-PIECE AGBADA</text>
+  <text x="600" y="440" text-anchor="middle" fill="#D6CBB8" font-family="Arial, sans-serif" font-size="18" letter-spacing="4">15-POINT BESPOKE TAILORING</text>
+</svg>
+

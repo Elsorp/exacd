@@ -1,0 +1,59 @@
+{
+  "courses": [
+    {
+      "id": "crs-bespoke-101",
+      "code": "EXACD-EDU-101",
+      "title": "Bespoke Tailoring & Garment Construction",
+      "level": "BEGINNER",
+      "durationWeeks": 12,
+      "tuitionGHS": 6500,
+      "tuitionUSD": 450,
+      "seatsTotal": 15,
+      "nextCohort": "2027-01-18",
+      "instructor": "Master Tailor Kwame",
+      "syllabusSummary": "15-point anatomical measuring, canvas interfacing, hand-stitching, and structured jacket assembly."
+    },
+    {
+      "id": "crs-kente-202",
+      "code": "EXACD-EDU-202",
+      "title": "Heritage Kente Loom Weaving & Textile Design",
+      "level": "INTERMEDIATE",
+      "durationWeeks": 8,
+      "tuitionGHS": 5200,
+      "tuitionUSD": 380,
+      "seatsTotal": 10,
+      "nextCohort": "2027-02-01",
+      "instructor": "Head of Textiles & Sourcing",
+      "syllabusSummary": "Traditional Ashanti & Ewe strip-weaving patterns, natural indigo dyeing, and luxury fabric finishing."
+    },
+    {
+      "id": "crs-couture-303",
+      "code": "EXACD-EDU-303",
+      "title": "Runway Couture Draping & Fashion Business",
+      "level": "MASTERCLASS",
+      "durationWeeks": 16,
+      "tuitionGHS": 9800,
+      "tuitionUSD": 690,
+      "seatsTotal": 12,
+      "nextCohort": "2027-02-15",
+      "instructor": "Ex-ACD Creative Director",
+      "syllabusSummary": "3D mannequin draping, corsetry, collection costing, and international wholesale lookbook launch."
+    }
+  ],
+  "enrollments": [
+    {
+      "id": "enr-001",
+      "studentCode": "STU-2026-014",
+      "fullName": "Abena Mensah-Bonsu",
+      "email": "abena.mb@example.com",
+      "phone": "+233244112233",
+      "courseId": "crs-bespoke-101",
+      "courseTitle": "Bespoke Tailoring & Garment Construction",
+      "currency": "GHS",
+      "tuitionTotal": 6500,
+      "amountPaid": 3250,
+      "status": "PARTIAL_TUITION",
+      "enrolledAt": "2026-12-10T10:00:00.000Z"
+    }
+  ]
+}

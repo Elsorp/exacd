@@ -1,0 +1,487 @@
+﻿==========================================
+FILE: src\prisma\db.ts
+==========================================
+import 'dotenv/config';
+import postgres from '@prisma/orm-postgres/runtime';
+import { contractFromJson } from '@prisma/orm-postgres/static';
+import type { Contract } from './contract.d.js';
+import contractJson from './contract.json' with { type: 'json' };
+
+export const contract = contractFromJson<Contract>(contractJson);
+
+export const db = postgres({
+  contract,
+  url: process.env['DATABASE_URL']!,
+});
+
+==========================================
+FILE: prisma\seed.ts
+==========================================
+import 'dotenv/config';
+import { BigNumber } from '@prisma/orm-postgres/runtime';
+import { db } from '../src/prisma/db';
+
+async function main() {
+  console.log('Seeding Exotic-Africa Clothing Design (Ex-ACD) database...');
+
+  // 1. Seed Super Admin & Master Tailor (skip if already inserted)
+  const existingAdmin = await db.orm.public.User.where({ email: 'admin@ex-acd.com' }).first();
+  if (!existingAdmin) {
+    await db.orm.public.User.create({
+      email: 'admin@ex-acd.com',
+      phone: '+233200000001',
+      passwordHash: 'hashed_password_placeholder',
+      fullName: 'Ex-ACD Creative Director',
+      role: 'SUPER_ADMIN',
+      preferredCurrency: 'GHS',
+    });
+  }
+
+  const existingTailor = await db.orm.public.User.where({ email: 'atelier@ex-acd.com' }).first();
+  if (!existingTailor) {
+    await db.orm.public.User.create({
+      email: 'atelier@ex-acd.com',
+      phone: '+233200000002',
+      passwordHash: 'hashed_password_placeholder',
+      fullName: 'Master Tailor Kwame',
+      role: 'MASTER_TAILOR',
+      preferredCurrency: 'GHS',
+    });
+  }
+
+  // 2. Seed Raw Materials (Bonwire Kente & Calfskin Leather)
+  const kenteBolt = await db.orm.public.RawMaterial.create({
+    code: 'FAB-KENTE-ROY-01',
+    name: 'Handwoven Bonwire Royal Silk Kente',
+    type: 'FABRIC_BOLT',
+    unitOfMeasure: 'YARDS',
+    quantityOnHand: new BigNumber('45.00'),
+    reorderLevel: new BigNumber('10.00'),
+    costPerUnitGHS: new BigNumber('350.00'),
+  });
+
+  const leatherHide = await db.orm.public.RawMaterial.create({
+    code: 'LTH-CALF-BLK-01',
+    name: 'Full-Grain Black Calfskin Leather',
+    type: 'LEATHER_HIDE',
+    unitOfMeasure: 'SQ_FT',
+    quantityOnHand: new BigNumber('120.00'),
+    reorderLevel: new BigNumber('25.00'),
+    costPerUnitGHS: new BigNumber('95.00'),
+  });
+
+  // 3. Seed Collection
+  const collection = await db.orm.public.Collection.create({
+    name: 'Accra Heritage & Street 2026',
+    slug: 'accra-heritage-2026',
+    isDrop: true,
+    isWholesale: true,
+  });
+
+  // 4. Seed All 4 Fashion Divisions
+
+  // Division 1: Ready-to-Wear / Streetwear
+  const hoodie = await db.orm.public.Product.create({
+    collectionId: collection.id,
+    title: 'Ex-ACD Heavyweight Adinkra Hoodie',
+    slug: 'exacd-oversized-adinkra-hoodie',
+    description: '480gsm organic cotton streetwear hoodie with embroidered Adinkra motif.',
+    archetype: 'RTW_BATCH',
+    basePriceGHS: new BigNumber('850.00'),
+    basePriceUSD: new BigNumber('65.00'),
+    wholesalePriceUSD: new BigNumber('35.00'),
+    moqWholesale: 10,
+  });
+
+  await db.orm.public.ProductVariant.create({
+    productId: hoodie.id,
+    sku: 'EXACD-RTW-HOOD-BLK-M',
+    colorName: 'Obsidian Black',
+    colorHex: '#0A0A0A',
+    sizeLabel: 'M',
+    stockOnHand: 25,
+  });
+  await db.orm.public.ProductVariant.create({
+    productId: hoodie.id,
+    sku: 'EXACD-RTW-HOOD-BLK-L',
+    colorName: 'Obsidian Black',
+    colorHex: '#0A0A0A',
+    sizeLabel: 'L',
+    stockOnHand: 30,
+  });
+  await db.orm.public.ProductVariant.create({
+    productId: hoodie.id,
+    sku: 'EXACD-RTW-HOOD-BLK-XL',
+    colorName: 'Obsidian Black',
+    colorHex: '#0A0A0A',
+    sizeLabel: 'XL',
+    stockOnHand: 15,
+  });
+
+  // Division 2: Bespoke / Made-to-Measure
+  const agbada = await db.orm.public.Product.create({
+    collectionId: collection.id,
+    title: 'Bespoke Three-Piece Royal Kente Agbada',
+    slug: 'bespoke-royal-kente-agbada',
+    description: 'Custom-tailored ceremonial Agbada crafted to your 15-point measurements.',
+    archetype: 'BESPOKE_MTO',
+    basePriceGHS: new BigNumber('6500.00'),
+    basePriceUSD: new BigNumber('480.00'),
+  });
+
+  await db.orm.public.BillOfMaterial.create({
+    productId: agbada.id,
+    rawMaterialId: kenteBolt.id,
+    quantityRequired: new BigNumber('6.50'),
+    isOptionalSwatch: true,
+  });
+
+  // Division 3: Luxury / Designer (Serialized)
+  const trench = await db.orm.public.Product.create({
+    collectionId: collection.id,
+    title: 'Gold Coast Silk-Lined Runway Trench',
+    slug: 'gold-coast-runway-trench',
+    description: 'Limited edition numbered runway coat with hand-stitched brass hardware.',
+    archetype: 'LUXURY_SERIALIZED',
+    basePriceGHS: new BigNumber('14500.00'),
+    basePriceUSD: new BigNumber('1100.00'),
+  });
+
+  await db.orm.public.SerializedUnit.create({
+    productId: trench.id,
+    serialNumber: 'EXACD-LUX-26-001/020',
+    editionNumber: 1,
+    editionTotal: 20,
+    sizeLabel: 'M',
+  });
+  await db.orm.public.SerializedUnit.create({
+    productId: trench.id,
+    serialNumber: 'EXACD-LUX-26-002/020',
+    editionNumber: 2,
+    editionTotal: 20,
+    sizeLabel: 'L',
+  });
+
+  // Division 4: Accessories / Footwear
+  const loafers = await db.orm.public.Product.create({
+    collectionId: collection.id,
+    title: 'Osu Handcrafted Penny Loafers',
+    slug: 'osu-handcrafted-leather-loafers',
+    description: 'Goodyear-welted calfskin loafers handcrafted in Accra with optional monogramming.',
+    archetype: 'ACCESSORY_FOOTWEAR',
+    basePriceGHS: new BigNumber('2400.00'),
+    basePriceUSD: new BigNumber('185.00'),
+  });
+
+  await db.orm.public.ProductVariant.create({
+    productId: loafers.id,
+    sku: 'EXACD-FTW-LOAF-BLK-42',
+    colorName: 'Onyx',
+    sizeLabel: 'EU 42',
+    widthLabel: 'Standard',
+    stockOnHand: 8,
+  });
+  await db.orm.public.ProductVariant.create({
+    productId: loafers.id,
+    sku: 'EXACD-FTW-LOAF-BLK-43',
+    colorName: 'Onyx',
+    sizeLabel: 'EU 43',
+    widthLabel: 'Standard',
+    stockOnHand: 12,
+  });
+
+  await db.orm.public.BillOfMaterial.create({
+    productId: loafers.id,
+    rawMaterialId: leatherHide.id,
+    quantityRequired: new BigNumber('3.20'),
+    isOptionalSwatch: false,
+  });
+
+  console.log('Ex-ACD database seeded successfully!');
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
+
+==========================================
+FILE: apps\api\package.json
+==========================================
+{
+  "name": "api",
+  "version": "0.0.1",
+  "description": "",
+  "author": "",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "build": "nest build",
+    "deploy": "nest deploy",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "start": "nest start",
+    "start:dev": "nest start --watch",
+    "start:debug": "nest start --debug --watch",
+    "start:prod": "node dist/main",
+    "lint": "oxlint --type-aware src/ test/",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:cov": "vitest run --coverage",
+    "test:debug": "vitest --inspect-brk --no-file-parallelism",
+    "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.0.1",
+    "@nestjs/core": "^12.0.1",
+    "@nestjs/observe": "^0.3.0",
+    "@nestjs/platform-express": "^12.0.1",
+    "@prisma/orm-postgres": "^8.0.0-rc.29",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "temporal-polyfill": "^1.0.9"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.0.0",
+    "@nestjs/mau": "^0.2.6",
+    "@nestjs/schematics": "^12.0.0",
+    "@nestjs/testing": "^12.0.1",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "@types/supertest": "^7.0.0",
+    "@vitest/coverage-v8": "^4.1.2",
+    "oxlint": "^1.58.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "prettier": "^3.4.2",
+    "source-map-support": "^0.5.21",
+    "supertest": "^7.0.0",
+    "typescript": "^6.0.2",
+    "vite": "^8.0.0",
+    "vitest": "^4.1.2"
+  }
+}
+
+==========================================
+FILE: apps\api\src\prisma\prisma.service.ts
+==========================================
+import { Injectable } from '@nestjs/common';
+import 'dotenv/config';
+import postgres from '@prisma/orm-postgres/runtime';
+import { contractFromJson } from '@prisma/orm-postgres/static';
+import type { Contract } from './contract.d.js';
+import contractJson from './contract.json' with { type: 'json' };
+
+const contract = contractFromJson<Contract>(contractJson);
+
+@Injectable()
+export class PrismaService {
+  public readonly db = postgres({
+    contract,
+    url: process.env['DATABASE_URL']!,
+  });
+}
+
+==========================================
+FILE: apps\api\src\orders\orders.service.ts
+==========================================
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BigNumber } from '@prisma/orm-postgres/runtime';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+export interface CreateOrderItemDto {
+  productId: string;
+  variantId?: string;
+  serializedUnitId?: string;
+  measurementProfileId?: string;
+  quantity?: number;
+  customSpecs?: Record<string, any>;
+}
+
+export interface CreateOrderDto {
+  customerId: string;
+  channel: 'B2C_ONLINE' | 'SHOWROOM_POS' | 'B2B_WHOLESALE';
+  currency: 'GHS' | 'USD' | 'GBP' | 'EUR';
+  items: CreateOrderItemDto[];
+}
+
+@Injectable()
+export class OrdersService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async getAllOrders() {
+    const orders = await this.prisma.db.orm.public.Order.all();
+    const items = await this.prisma.db.orm.public.OrderItem.all();
+    const jobs = await this.prisma.db.orm.public.ProductionJob.all();
+
+    return orders.map((order) => ({
+      ...order,
+      items: items
+        .filter((i) => i.orderId === order.id)
+        .map((i) => ({
+          ...i,
+          productionJob: jobs.find((j) => j.orderItemId === i.id) ?? null,
+        })),
+    }));
+  }
+
+  async createPolymorphicOrder(dto: CreateOrderDto) {
+    const customer = await this.prisma.db.orm.public.User.where({ id: dto.customerId }).first();
+    if (!customer) throw new NotFoundException('Customer not found');
+
+    let subtotal = new BigNumber('0');
+    const resolvedItems: Array<{
+      product: any;
+      itemDto: CreateOrderItemDto;
+      qty: number;
+      unitPrice: BigNumber;
+    }> = [];
+
+    // 1. Validate stock/materials & calculate prices before writing
+    for (const itemDto of dto.items) {
+      const product = await this.prisma.db.orm.public.Product.where({ id: itemDto.productId }).first();
+      if (!product) throw new NotFoundException(`Product ${itemDto.productId} not found`);
+
+      const qty = itemDto.quantity ?? 1;
+      const unitPrice =
+        dto.currency === 'GHS' ? new BigNumber(product.basePriceGHS.toString()) : new BigNumber(product.basePriceUSD.toString());
+
+      if (product.archetype === 'RTW_BATCH' || product.archetype === 'ACCESSORY_FOOTWEAR') {
+        if (!itemDto.variantId) throw new BadRequestException(`variantId required for ${product.title}`);
+        const variant = await this.prisma.db.orm.public.ProductVariant.where({ id: itemDto.variantId }).first();
+        if (!variant || variant.stockOnHand < qty) {
+          throw new BadRequestException(`Insufficient stock for SKU ${variant?.sku ?? itemDto.variantId}`);
+        }
+      } else if (product.archetype === 'LUXURY_SERIALIZED') {
+        if (!itemDto.serializedUnitId) throw new BadRequestException(`serializedUnitId required for ${product.title}`);
+        const unit = await this.prisma.db.orm.public.SerializedUnit.where({ id: itemDto.serializedUnitId }).first();
+        if (!unit || unit.isSold) {
+          throw new BadRequestException(`Serialized piece ${unit?.serialNumber ?? itemDto.serializedUnitId} is unavailable`);
+        }
+      } else if (product.archetype === 'BESPOKE_MTO') {
+        const bomList = await this.prisma.db.orm.public.BillOfMaterial.where({ productId: product.id }).all();
+        for (const bom of bomList) {
+          const mat = await this.prisma.db.orm.public.RawMaterial.where({ id: bom.rawMaterialId }).first();
+          const needed = new BigNumber(bom.quantityRequired.toString()).multipliedBy(qty);
+          if (!mat || new BigNumber(mat.quantityOnHand.toString()).isLessThan(needed)) {
+            throw new BadRequestException(`Insufficient raw material (${mat?.name}) for bespoke commission`);
+          }
+        }
+      }
+
+      subtotal = subtotal.plus(unitPrice.multipliedBy(qty));
+      resolvedItems.push({ product, itemDto, qty, unitPrice });
+    }
+
+    // 2. Create Order Header
+    const orderNumber = `ORD-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const order = await this.prisma.db.orm.public.Order.create({
+      orderNumber,
+      channel: dto.channel,
+      status: 'CONFIRMED',
+      currency: dto.currency,
+      customerId: customer.id,
+      subtotal,
+      shippingFee: new BigNumber('0'),
+      totalAmount: subtotal,
+      amountPaid: subtotal,
+    });
+
+    // 3. Create OrderItems & Execute Polymorphic Fulfillment Rules
+    const results = [];
+    for (const { product, itemDto, qty, unitPrice } of resolvedItems) {
+      const orderItem = await this.prisma.db.orm.public.OrderItem.create({
+        orderId: order.id,
+        archetype: product.archetype,
+        variantId: itemDto.variantId ?? null,
+        serializedUnitId: itemDto.serializedUnitId ?? null,
+        measurementProfileId: itemDto.measurementProfileId ?? null,
+        quantity: qty,
+        unitPrice,
+        customSpecs: itemDto.customSpecs ?? {},
+      });
+
+      if (product.archetype === 'RTW_BATCH' || product.archetype === 'ACCESSORY_FOOTWEAR') {
+        const variant = await this.prisma.db.orm.public.ProductVariant.where({ id: itemDto.variantId! }).first();
+        await this.prisma.db.orm.public.ProductVariant.where({ id: variant!.id }).updateFirst({
+          stockOnHand: variant!.stockOnHand - qty,
+        });
+      } else if (product.archetype === 'LUXURY_SERIALIZED') {
+        await this.prisma.db.orm.public.SerializedUnit.where({ id: itemDto.serializedUnitId! }).updateFirst({
+          isSold: true,
+        });
+        await this.prisma.db.orm.public.DigitalCertificate.create({
+          serializedUnitId: itemDto.serializedUnitId!,
+          ownerId: customer.id,
+          provenanceNotes: 'Handcrafted in Accra by Exotic-Africa Clothing Design (Ex-ACD)',
+          careInstructions: 'Specialist luxury dry clean only. Store in Ex-ACD breathable garment bag.',
+        });
+      } else if (product.archetype === 'BESPOKE_MTO') {
+        const bomList = await this.prisma.db.orm.public.BillOfMaterial.where({ productId: product.id }).all();
+        for (const bom of bomList) {
+          const mat = await this.prisma.db.orm.public.RawMaterial.where({ id: bom.rawMaterialId }).first();
+          const needed = new BigNumber(bom.quantityRequired.toString()).multipliedBy(qty);
+          const remaining = new BigNumber(mat!.quantityOnHand.toString()).minus(needed);
+          await this.prisma.db.orm.public.RawMaterial.where({ id: mat!.id }).updateFirst({
+            quantityOnHand: remaining,
+          });
+        }
+        const dueDate = new Date();
+        dueDate.setDate(dueDate.getDate() + 14);
+        await this.prisma.db.orm.public.ProductionJob.create({
+          jobTicketCode: `JOB-${Math.floor(10000 + Math.random() * 90000)}`,
+          orderItemId: orderItem.id,
+          stage: 'PATTERN_DRAFTING',
+          dueDate,
+          tailorNotes: 'Auto-generated from Bespoke MTO order',
+        });
+      }
+
+      results.push(orderItem);
+    }
+
+    return { order, items: results };
+  }
+}
+
+==========================================
+FILE: apps\web\src\app\types.ts
+==========================================
+export type Currency = 'GHS' | 'USD';
+
+export interface Product {
+  id: string;
+  title: string;
+  description: string;
+  archetype: 'RTW_BATCH' | 'BESPOKE_MTO' | 'LUXURY_SERIALIZED' | 'ACCESSORY_FOOTWEAR';
+  basePriceGHS: string;
+  basePriceUSD: string;
+  variants: { id: string; sku: string; colorName: string; sizeLabel: string; stockOnHand: number }[];
+  serializedUnits: { id: string; serialNumber: string; sizeLabel?: string | null; isSold: boolean }[];
+}
+
+export interface RawMaterial {
+  id: string;
+  code: string;
+  name: string;
+  unitOfMeasure: string;
+  quantityOnHand: string;
+}
+
+export interface OrderRecord {
+  id: string;
+  orderNumber: string;
+  channel: string;
+  currency: Currency;
+  customerId: string;
+  totalAmount: string;
+  items: {
+    id: string;
+    archetype: string;
+    quantity: number;
+    productionJob?: { jobTicketCode: string; stage: string } | null;
+  }[];
+}
+

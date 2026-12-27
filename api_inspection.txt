@@ -1,0 +1,996 @@
+﻿=== 1. TAIL OF PRISMA SCHEMA ===
+  sizeLabel        String
+  widthLabel       String?
+  stockOnHand      Int         @default(0)
+  stockReserved    Int         @default(0)
+  priceOverrideGHS Decimal?    @db.Decimal(10, 2)
+  priceOverrideUSD Decimal?    @db.Decimal(10, 2)
+
+  orderItems       OrderItem[]
+}
+
+model SerializedUnit {
+  id                String              @id @default(uuid())
+  productId         String
+  product           Product             @relation(fields: [productId], references: [id])
+  serialNumber      String              @unique
+  editionNumber     Int
+  editionTotal      Int
+  sizeLabel         String?
+  isSold            Boolean             @default(false)
+  reservedTerritory String?
+
+  certificate       DigitalCertificate?
+  orderItem         OrderItem?
+}
+
+model DigitalCertificate {
+  id               String         @id @default(uuid())
+  serializedUnitId String         @unique
+  serializedUnit   SerializedUnit @relation(fields: [serializedUnitId], references: [id])
+  ownerId          String
+  owner            User           @relation(fields: [ownerId], references: [id])
+  provenanceNotes  String
+  careInstructions String
+  issuedAt         DateTime       @default(now())
+}
+
+// ==========================================
+// 4. RAW MATERIALS & BILL OF MATERIALS (BOM)
+// ==========================================
+
+model RawMaterial {
+  id               String           @id @default(uuid())
+  code             String           @unique
+  name             String
+  type             RawMaterialType
+  unitOfMeasure    String
+  quantityOnHand   Decimal          @db.Decimal(10, 2)
+  quantityReserved Decimal          @default(0) @db.Decimal(10, 2)
+  reorderLevel     Decimal          @db.Decimal(10, 2)
+  costPerUnitGHS   Decimal          @db.Decimal(10, 2)
+  swatchImageUrl   String?
+
+  bomUsages        BillOfMaterial[]
+}
+
+model BillOfMaterial {
+  id               String      @id @default(uuid())
+  productId        String
+  product          Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  rawMaterialId    String
+  rawMaterial      RawMaterial @relation(fields: [rawMaterialId], references: [id])
+  quantityRequired Decimal     @db.Decimal(8, 2)
+  isOptionalSwatch Boolean     @default(false)
+}
+
+// ==========================================
+// 5. UNIFIED ORDERS, PAYMENTS & PRODUCTION
+// ==========================================
+
+model Order {
+  id              String       @id @default(uuid())
+  orderNumber     String       @unique
+  channel         OrderChannel
+  status          OrderStatus  @default(PENDING_DEPOSIT)
+  currency        CurrencyCode @default(GHS)
+
+  customerId      String
+  customer        User         @relation("CustomerOrders", fields: [customerId], references: [id])
+  stylistId       String?
+  stylist         User?        @relation("StylistOrders", fields: [stylistId], references: [id])
+
+  subtotal        Decimal      @db.Decimal(12, 2)
+  shippingFee     Decimal      @default(0) @db.Decimal(10, 2)
+  totalAmount     Decimal      @db.Decimal(12, 2)
+  amountPaid      Decimal      @default(0) @db.Decimal(12, 2)
+  shippingAddress Json?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  items           OrderItem[]
+  payments        Payment[]
+}
+
+model OrderItem {
+  id                   String              @id @default(uuid())
+  orderId              String
+  order                Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  archetype            ProductArchetype
+
+  variantId            String?
+  variant              ProductVariant?     @relation(fields: [variantId], references: [id])
+  serializedUnitId     String?             @unique
+  serializedUnit       SerializedUnit?     @relation(fields: [serializedUnitId], references: [id])
+  measurementProfileId String?
+  measurementProfile   MeasurementProfile? @relation(fields: [measurementProfileId], references: [id])
+
+  quantity             Int                 @default(1)
+  unitPrice            Decimal             @db.Decimal(10, 2)
+  customSpecs          Json?
+
+  productionJob        ProductionJob?
+}
+
+model Payment {
+  id        String       @id @default(uuid())
+  orderId   String
+  order     Order        @relation(fields: [orderId], references: [id])
+  gateway   String
+  reference String       @unique
+  currency  CurrencyCode
+  amount    Decimal      @db.Decimal(12, 2)
+  isDeposit Boolean      @default(false)
+  paidAt    DateTime     @default(now())
+}
+
+// ==========================================
+// 6. ATELIER & FACTORY PRODUCTION WORKBENCH
+// ==========================================
+
+model ProductionJob {
+  id               String          @id @default(uuid())
+  jobTicketCode    String          @unique
+  orderItemId      String          @unique
+  orderItem        OrderItem       @relation(fields: [orderItemId], references: [id])
+  assignedTailorId String? }
+
+=== 2. ALL FILES IN apps\api\src ===
+
+--- C:\Users\DELL\Desktop\EX-ACD ERP\apps\api\src\app.controller.spec.ts ---
+import { Test, TestingModule } from '@nestjs/testing';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
+
+describe('AppController', () => {
+  let appController: AppController;
+
+  beforeEach(async () => {
+    const app: TestingModule = await Test.createTestingModule({
+      controllers: [AppController],
+      providers: [AppService],
+    }).compile();
+
+    appController = app.get<AppController>(AppController);
+  });
+
+  describe('root', () => {
+    it('should return "Hello World!"', () => {
+      expect(appController.getHello()).toBe('Hello World!');
+    });
+  });
+});
+
+--- C:\Users\DELL\Desktop\EX-ACD ERP\apps\api\src\app.controller.ts ---
+import { Controller, Get } from '@nestjs/common';
+import { AppService } from './app.service.js';
+
+@Controller()
+export class AppController {
+  constructor(private readonly appService: AppService) {}
+
+  @Get()
+  getHello(): string {
+    return this.appService.getHello();
+  }
+}
+
+--- C:\Users\DELL\Desktop\EX-ACD ERP\apps\api\src\app.module.ts ---
+import { Module } from '@nestjs/common';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
+import { PrismaService } from './prisma/prisma.service.js';
+import { CatalogService } from './catalog/catalog.service.js';
+import { CatalogController } from './catalog/catalog.controller.js';
+import { OrdersService } from './orders/orders.service.js';
+import { OrdersController } from './orders/orders.controller.js';
+import { MeasurementsController } from './measurements/measurements.controller.js';
+import { PosController } from './pos/pos.controller.js';
+import { PaymentsController } from './payments/payments.controller.js';
+import { WhatsAppService } from './notifications/whatsapp.service.js';
+
+@Module({
+  imports: [],
+  controllers: [
+    AppController,
+    CatalogController,
+    OrdersController,
+    MeasurementsController,
+    PosController,
+    PaymentsController,
+  ],
+  providers: [AppService, PrismaService, CatalogService, OrdersService, WhatsAppService],
+})
+export class AppModule {}
+
+
+--- C:\Users\DELL\Desktop\EX-ACD ERP\apps\api\src\app.service.ts ---
+import { Injectable } from '@nestjs/common';
+
+@Injectable()
+export class AppService {
+  getHello(): string {
+    return 'Hello World!';
+  }
+}
+
+--- C:\Users\DELL\Desktop\EX-ACD ERP\apps\api\src\main.ts ---
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module.js';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  app.enableCors();
+  const port = process.env.API_PORT || 4200;
+  await app.listen(port);
+  console.log(`Ex-ACD Backend API running on http://localhost:${port}`);
+}
+bootstrap();
+
+--- C:\Users\DELL\Desktop\EX-ACD ERP\apps\api\src\catalog\catalog.controller.ts ---
+import { Body, Controller, Get, Post } from '@nestjs/common';
+import { BigNumber } from '@prisma/orm-postgres/runtime';
+import { CatalogService, saveLookbookImage } from './catalog.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+@Controller('catalog')
+export class CatalogController {
+  constructor(
+    private readonly catalogService: CatalogService,
+    private readonly prisma: PrismaService,
+  ) {}
+
+  @Get('products')
+  getProducts() {
+    return this.catalogService.getAllProducts();
+  }
+
+  @Get('materials')
+  getMaterials() {
+    return this.catalogService.getRawMaterials();
+  }
+
+  @Get('certificates')
+  getCertificates() {
+    return this.catalogService.getCertificates();
+  }
+
+  @Post('products')
+  async createProduct(@Body() body: any) {
+    const slug = `${body.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString().slice(-4)}`;
+    const product = await this.prisma.db.orm.public.Product.create({
+      title: body.title,
+      slug,
+      description: body.description || 'Exotic-Africa Clothing Design Piece',
+      archetype: body.archetype,
+      basePriceGHS: new BigNumber(String(body.basePriceGHS)),
+      basePriceUSD: new BigNumber(String(body.basePriceUSD)),
+      wholesalePriceUSD: body.wholesalePriceUSD ? new BigNumber(String(body.wholesalePriceUSD)) : null,
+      moqWholesale: Number(body.moqWholesale || 1),
+    });
+
+    if (body.archetype === 'RTW_BATCH' || body.archetype === 'ACCESSORY_FOOTWEAR') {
+      const sizes = (body.sizes || 'M,L,XL').split(',').map((s: string) => s.trim()).filter(Boolean);
+      for (const sz of sizes) {
+        await this.prisma.db.orm.public.ProductVariant.create({
+          productId: product.id,
+          sku: `EXACD-${slug.slice(0, 8).toUpperCase()}-${sz.toUpperCase()}`,
+          colorName: body.colorName || 'Signature Black',
+          sizeLabel: sz,
+          stockOnHand: Number(body.initialStock || 10),
+        });
+      }
+    } else if (body.archetype === 'LUXURY_SERIALIZED') {
+      const count = Math.min(20, Math.max(1, Number(body.editionTotal || 5)));
+      for (let i = 1; i <= count; i++) {
+        await this.prisma.db.orm.public.SerializedUnit.create({
+          productId: product.id,
+          serialNumber: `EXACD-LUX-${Date.now().toString().slice(-3)}-${String(i).padStart(3, '0')}/${String(count).padStart(3, '0')}`,
+          editionNumber: i,
+          editionTotal: count,
+          sizeLabel: 'M',
+        });
+      }
+    }
+
+    if (Array.isArray(body.bomItems)) {
+      for (const bom of body.bomItems) {
+        if (bom.rawMaterialId && Number(bom.quantityRequired) > 0) {
+          await this.prisma.db.orm.public.BillOfMaterial.create({
+            productId: product.id,
+            rawMaterialId: bom.rawMaterialId,
+            quantityRequired: new BigNumber(String(bom.quantityRequired)),
+            isOptionalSwatch: Boolean(bom.isOptionalSwatch),
+          });
+        }
+      }
+    }
+
+    return product;
+  }
+
+  @Post('materials')
+  createMaterial(@Body() body: any) {
+    return this.prisma.db.orm.public.RawMaterial.create({
+      code: body.code || `MAT-${Date.now().toString().slice(-5)}`,
+      name: body.name,
+      type: body.type || 'FABRIC_BOLT',
+      unitOfMeasure: body.unitOfMeasure || 'YARDS',
+      quantityOnHand: new BigNumber(String(body.quantityOnHand)),
+      reorderLevel: new BigNumber(String(body.reorderLevel || 10)),
+      costPerUnitGHS: new BigNumber(String(body.costPerUnitGHS)),
+    });
+  }
+}
+
+
+--- C:\Users\DELL\Desktop\EX-ACD ERP\apps\api\src\catalog\catalog.service.ts ---
+import { Injectable } from '@nestjs/common';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+const MEDIA_FILE = path.resolve(process.cwd(), 'lookbook-media.json');
+
+const DEFAULT_LOOKBOOK: Record<string, string> = {
+  RTW_BATCH: 'https://unsplash.com',
+  BESPOKE_MTO: 'https://unsplash.com',
+  LUXURY_SERIALIZED: 'https://unsplash.com',
+  ACCESSORY_FOOTWEAR: 'https://unsplash.com',
+};
+
+export function readLookbookMedia(): Record<string, string> {
+  try {
+    if (fs.existsSync(MEDIA_FILE)) return JSON.parse(fs.readFileSync(MEDIA_FILE, 'utf8'));
+  } catch {}
+  return {};
+}
+
+export function saveLookbookImage(productId: string, imageUrl: string) {
+  if (!imageUrl?.trim()) return;
+  const current = readLookbookMedia();
+  current[productId] = imageUrl.trim();
+  fs.writeFileSync(MEDIA_FILE, JSON.stringify(current, null, 2), 'utf8');
+}
+
+@Injectable()
+export class CatalogService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async getAllProducts() {
+    const products = await this.prisma.db.orm.public.Product.all();
+    const variants = await this.prisma.db.orm.public.ProductVariant.all();
+    const serializedUnits = await this.prisma.db.orm.public.SerializedUnit.all();
+    const bomItems = await this.prisma.db.orm.public.BillOfMaterial.all();
+    const rawMaterials = await this.prisma.db.orm.public.RawMaterial.all();
+    const mediaMap = readLookbookMedia();
+
+    return products.map((product) => ({
+      ...product,
+      imageUrl: mediaMap[product.id] || DEFAULT_LOOKBOOK[product.archetype] || DEFAULT_LOOKBOOK.RTW_BATCH,
+      variants: variants.filter((v) => v.productId === product.id),
+      serializedUnits: serializedUnits.filter((u) => u.productId === product.id),
+      bom: bomItems
+        .filter((b) => b.productId === product.id)
+        .map((b) => ({
+          ...b,
+          material: rawMaterials.find((m) => m.id === b.rawMaterialId) ?? null,
+        })),
+    }));
+  }
+
+  async getRawMaterials() {
+    return this.prisma.db.orm.public.RawMaterial.all();
+  }
+
+  async getCertificates() {
+    const certs = await this.prisma.db.orm.public.DigitalCertificate.all();
+    const units = await this.prisma.db.orm.public.SerializedUnit.all();
+    const products = await this.prisma.db.orm.public.Product.all();
+    const users = await this.prisma.db.orm.public.User.all();
+
+    return certs.map((c) => {
+      const unit = units.find((u) => u.id === c.serializedUnitId) ?? null;
+      const product = unit ? products.find((p) => p.id === unit.productId) ?? null : null;
+      const owner = users.find((u) => u.id === c.ownerId) ?? null;
+      return {
+        ...c,
+        serialNumber: unit?.serialNumber ?? 'UNKNOWN',
+        editionLabel: unit ? `Edition ${unit.editionNumber} of ${unit.editionTotal}` : '',
+        productTitle: product?.title ?? 'Ex-ACD Runway Piece',
+        ownerName: owner?.fullName ?? 'Private Collector',
+      };
+    });
+  }
+}
+
+--- C:\Users\DELL\Desktop\EX-ACD ERP\apps\api\src\measurements\measurements.controller.ts ---
+import { Body, Controller, Get, Post } from '@nestjs/common';
+import { BigNumber } from '@prisma/orm-postgres/runtime';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+@Controller('measurements')
+export class MeasurementsController {
+  constructor(private readonly prisma: PrismaService) {}
+
+  @Get()
+  getAll() {
+    return this.prisma.db.orm.public.MeasurementProfile.all();
+  }
+
+  @Post()
+  async create(@Body() body: Record<string, any>) {
+    const decimalFields = [
+      'neck', 'chest', 'waist', 'hips', 'shoulderWidth', 'sleeveLength',
+      'bicep', 'wrist', 'shirtLength', 'jacketLength', 'inseam',
+      'outseam', 'thigh', 'calf', 'footLength',
+    ];
+    const data: Record<string, any> = {
+      userId: body.userId,
+      profileLabel: body.profileLabel || 'Standard Tailoring Profile',
+      unit: body.unit || 'CM',
+      postureNotes: body.postureNotes || '',
+    };
+    for (const f of decimalFields) {
+      if (body[f] !== undefined && body[f] !== '') {
+        data[f] = new BigNumber(String(body[f]));
+      }
+    }
+    return this.prisma.db.orm.public.MeasurementProfile.create(data as any);
+  }
+}
+
+--- C:\Users\DELL\Desktop\EX-ACD ERP\apps\api\src\notifications\whatsapp.service.ts ---
+import { Injectable, Logger } from '@nestjs/common';
+
+@Injectable()
+export class WhatsAppService {
+  private readonly logger = new Logger(WhatsAppService.name);
+
+  async sendMessage(toPhone: string | null | undefined, message: string) {
+    if (!toPhone) return { sent: false, reason: 'No phone number on client profile' };
+    const cleanPhone = toPhone.replace(/[^0-9]/g, '');
+    const token = process.env['WHATSAPP_TOKEN'] || '';
+    const phoneId = process.env['WHATSAPP_PHONE_ID'] || '';
+
+    if (token && phoneId && !token.includes('your_meta_whatsapp_token')) {
+      const res = await fetch(`https://facebook.com{phoneId}/messages`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          messaging_product: 'whatsapp',
+          to: cleanPhone,
+          type: 'text',
+          text: { body: message },
+        }),
+      });
+      const data = await res.json();
+      this.logger.log(`[WHATSAPP LIVE -> +${cleanPhone}] ${message}`);
+      return { sent: res.ok, mode: 'LIVE_META_CLOUD', data };
+    }
+
+    this.logger.log(`[WHATSAPP SANDBOX -> +${cleanPhone}] ${message}`);
+    return { sent: true, mode: 'SANDBOX_LOG', to: `+${cleanPhone}`, message };
+  }
+}
+
+--- C:\Users\DELL\Desktop\EX-ACD ERP\apps\api\src\orders\orders.controller.ts ---
+import { Body, Controller, Get, NotFoundException, Param, Patch, Post } from '@nestjs/common';
+import { OrdersService, type CreateOrderDto } from './orders.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { WhatsAppService } from '../notifications/whatsapp.service.js';
+
+@Controller('orders')
+export class OrdersController {
+  constructor(
+    private readonly ordersService: OrdersService,
+    private readonly prisma: PrismaService,
+    private readonly whatsapp: WhatsAppService,
+  ) {}
+
+  @Get()
+  getOrders() {
+    return this.ordersService.getAllOrders();
+  }
+
+  @Get('track/:orderNumber')
+  async trackOrder(@Param('orderNumber') orderNumber: string) {
+    const all = await this.ordersService.getAllOrders();
+    const found = all.find((o) => o.orderNumber.toLowerCase() === orderNumber.trim().toLowerCase());
+    if (!found) throw new NotFoundException(`Order ${orderNumber} not found`);
+    return found;
+  }
+
+  @Post()
+  createOrder(@Body() dto: CreateOrderDto) {
+    return this.ordersService.createPolymorphicOrder(dto);
+  }
+
+  @Patch('jobs/:id/stage')
+  async updateJobStage(@Param('id') id: string, @Body('stage') stage: any) {
+    await this.prisma.db.orm.public.ProductionJob.where({ id }).updateFirst({ stage });
+
+    const job = await this.prisma.db.orm.public.ProductionJob.where({ id }).first();
+    const item = job ? await this.prisma.db.orm.public.OrderItem.where({ id: job.orderItemId }).first() : null;
+    const order = item ? await this.prisma.db.orm.public.Order.where({ id: item.orderId }).first() : null;
+    const client = order ? await this.prisma.db.orm.public.User.where({ id: order.customerId }).first() : null;
+
+    if (client && order) {
+      await this.whatsapp.sendMessage(
+        client.phone,
+        `Exotic-Africa Atelier Update: Your commission ${order.orderNumber} (${job?.jobTicketCode}) has moved to stage: ${stage.replace('_', ' ')}.`,
+      );
+    }
+
+    return { ok: true, id, stage };
+  }
+}
+
+--- C:\Users\DELL\Desktop\EX-ACD ERP\apps\api\src\orders\orders.service.ts ---
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BigNumber } from '@prisma/orm-postgres/runtime';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+export interface CreateOrderItemDto {
+  productId: string;
+  variantId?: string;
+  serializedUnitId?: string;
+  measurementProfileId?: string;
+  quantity?: number;
+  customSpecs?: Record<string, any>;
+}
+
+export interface CreateOrderDto {
+  customerId: string;
+  channel: 'B2C_ONLINE' | 'SHOWROOM_POS' | 'B2B_WHOLESALE';
+  currency: 'GHS' | 'USD' | 'GBP' | 'EUR';
+  items: CreateOrderItemDto[];
+}
+
+@Injectable()
+export class OrdersService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async getAllOrders() {
+    const orders = await this.prisma.db.orm.public.Order.all();
+    const items = await this.prisma.db.orm.public.OrderItem.all();
+    const jobs = await this.prisma.db.orm.public.ProductionJob.all();
+
+    return orders.map((order) => ({
+      ...order,
+      items: items
+        .filter((i) => i.orderId === order.id)
+        .map((i) => ({
+          ...i,
+          productionJob: jobs.find((j) => j.orderItemId === i.id) ?? null,
+        })),
+    }));
+  }
+
+  async createPolymorphicOrder(dto: CreateOrderDto) {
+    const customer = await this.prisma.db.orm.public.User.where({ id: dto.customerId }).first();
+    if (!customer) throw new NotFoundException('Customer not found');
+
+    let subtotal = new BigNumber('0');
+    const resolvedItems: Array<{
+      product: any;
+      itemDto: CreateOrderItemDto;
+      qty: number;
+      unitPrice: BigNumber;
+    }> = [];
+
+    // 1. Validate stock/materials & calculate prices before writing
+    for (const itemDto of dto.items) {
+      const product = await this.prisma.db.orm.public.Product.where({ id: itemDto.productId }).first();
+      if (!product) throw new NotFoundException(`Product ${itemDto.productId} not found`);
+
+      const qty = itemDto.quantity ?? 1;
+      const unitPrice =
+        dto.currency === 'GHS' ? new BigNumber(product.basePriceGHS.toString()) : new BigNumber(product.basePriceUSD.toString());
+
+      if (product.archetype === 'RTW_BATCH' || product.archetype === 'ACCESSORY_FOOTWEAR') {
+        if (!itemDto.variantId) throw new BadRequestException(`variantId required for ${product.title}`);
+        const variant = await this.prisma.db.orm.public.ProductVariant.where({ id: itemDto.variantId }).first();
+        if (!variant || variant.stockOnHand < qty) {
+          throw new BadRequestException(`Insufficient stock for SKU ${variant?.sku ?? itemDto.variantId}`);
+        }
+      } else if (product.archetype === 'LUXURY_SERIALIZED') {
+        if (!itemDto.serializedUnitId) throw new BadRequestException(`serializedUnitId required for ${product.title}`);
+        const unit = await this.prisma.db.orm.public.SerializedUnit.where({ id: itemDto.serializedUnitId }).first();
+        if (!unit || unit.isSold) {
+          throw new BadRequestException(`Serialized piece ${unit?.serialNumber ?? itemDto.serializedUnitId} is unavailable`);
+        }
+      } else if (product.archetype === 'BESPOKE_MTO') {
+        const bomList = await this.prisma.db.orm.public.BillOfMaterial.where({ productId: product.id }).all();
+        for (const bom of bomList) {
+          const mat = await this.prisma.db.orm.public.RawMaterial.where({ id: bom.rawMaterialId }).first();
+          const needed = new BigNumber(bom.quantityRequired.toString()).multipliedBy(qty);
+          if (!mat || new BigNumber(mat.quantityOnHand.toString()).isLessThan(needed)) {
+            throw new BadRequestException(`Insufficient raw material (${mat?.name}) for bespoke commission`);
+          }
+        }
+      }
+
+      subtotal = subtotal.plus(unitPrice.multipliedBy(qty));
+      resolvedItems.push({ product, itemDto, qty, unitPrice });
+    }
+
+    // 2. Create Order Header
+    const orderNumber = `ORD-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const order = await this.prisma.db.orm.public.Order.create({
+      orderNumber,
+      channel: dto.channel,
+      status: 'CONFIRMED',
+      currency: dto.currency,
+      customerId: customer.id,
+      subtotal,
+      shippingFee: new BigNumber('0'),
+      totalAmount: subtotal,
+      amountPaid: subtotal,
+    });
+
+    // 3. Create OrderItems & Execute Polymorphic Fulfillment Rules
+    const results = [];
+    for (const { product, itemDto, qty, unitPrice } of resolvedItems) {
+      const orderItem = await this.prisma.db.orm.public.OrderItem.create({
+        orderId: order.id,
+        archetype: product.archetype,
+        variantId: itemDto.variantId ?? null,
+        serializedUnitId: itemDto.serializedUnitId ?? null,
+        measurementProfileId: itemDto.measurementProfileId ?? null,
+        quantity: qty,
+        unitPrice,
+        customSpecs: itemDto.customSpecs ?? {},
+      });
+
+      if (product.archetype === 'RTW_BATCH' || product.archetype === 'ACCESSORY_FOOTWEAR') {
+        const variant = await this.prisma.db.orm.public.ProductVariant.where({ id: itemDto.variantId! }).first();
+        await this.prisma.db.orm.public.ProductVariant.where({ id: variant!.id }).updateFirst({
+          stockOnHand: variant!.stockOnHand - qty,
+        });
+      } else if (product.archetype === 'LUXURY_SERIALIZED') {
+        await this.prisma.db.orm.public.SerializedUnit.where({ id: itemDto.serializedUnitId! }).updateFirst({
+          isSold: true,
+        });
+        await this.prisma.db.orm.public.DigitalCertificate.create({
+          serializedUnitId: itemDto.serializedUnitId!,
+          ownerId: customer.id,
+          provenanceNotes: 'Handcrafted in Accra by Exotic-Africa Clothing Design (Ex-ACD)',
+          careInstructions: 'Specialist luxury dry clean only. Store in Ex-ACD breathable garment bag.',
+        });
+      } else if (product.archetype === 'BESPOKE_MTO') {
+        const bomList = await this.prisma.db.orm.public.BillOfMaterial.where({ productId: product.id }).all();
+        for (const bom of bomList) {
+          const mat = await this.prisma.db.orm.public.RawMaterial.where({ id: bom.rawMaterialId }).first();
+          const needed = new BigNumber(bom.quantityRequired.toString()).multipliedBy(qty);
+          const remaining = new BigNumber(mat!.quantityOnHand.toString()).minus(needed);
+          await this.prisma.db.orm.public.RawMaterial.where({ id: mat!.id }).updateFirst({
+            quantityOnHand: remaining,
+          });
+        }
+        const dueDate = new Date();
+        dueDate.setDate(dueDate.getDate() + 14);
+        await this.prisma.db.orm.public.ProductionJob.create({
+          jobTicketCode: `JOB-${Math.floor(10000 + Math.random() * 90000)}`,
+          orderItemId: orderItem.id,
+          stage: 'PATTERN_DRAFTING',
+          dueDate,
+          tailorNotes: 'Auto-generated from Bespoke MTO order',
+        });
+      }
+
+      results.push(orderItem);
+    }
+
+    return { order, items: results };
+  }
+}
+
+--- C:\Users\DELL\Desktop\EX-ACD ERP\apps\api\src\payments\payments.controller.ts ---
+import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Post } from '@nestjs/common';
+import { BigNumber } from '@prisma/orm-postgres/runtime';
+import { OrdersService, type CreateOrderItemDto } from '../orders/orders.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+@Controller('payments')
+export class PaymentsController {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly ordersService: OrdersService,
+  ) {}
+
+  @Post('paystack/initialize')
+  async initializePaystack(
+    @Body()
+    body: {
+      customerId: string;
+      currency: 'GHS' | 'USD';
+      depositPct?: number; // e.g., 50 or 100
+      callbackUrl?: string;
+      items: CreateOrderItemDto[];
+    },
+  ) {
+    const customer = await this.prisma.db.orm.public.User.where({ id: body.customerId }).first();
+    if (!customer) throw new NotFoundException('Customer not found');
+
+    // 1. Create order & reserve inventory/materials
+    const created = await this.ordersService.createPolymorphicOrder({
+      customerId: body.customerId,
+      channel: 'B2C_ONLINE',
+      currency: body.currency,
+      items: body.items,
+    });
+
+    const pct = body.depositPct && body.depositPct > 0 && body.depositPct <= 100 ? body.depositPct : 100;
+    const total = new BigNumber(created.order.totalAmount.toString());
+    const chargeAmount = total.multipliedBy(String(pct)).dividedBy('100');
+
+    // Mark order pending until Paystack verifies payment
+    await this.prisma.db.orm.public.Order.where({ id: created.order.id }).updateFirst({
+      amountPaid: new BigNumber('0'),
+      status: 'PENDING_DEPOSIT',
+    });
+
+    const reference = `EXACD-PSK-${Date.now()}`;
+    const secretKey = process.env['PAYSTACK_SECRET_KEY'] || '';
+    const callbackUrl = body.callbackUrl || 'http://localhost:3200';
+
+    // 2. Call real Paystack API if live/test key is configured
+    if (secretKey && !secretKey.includes('your_paystack_secret_key')) {
+      const response = await fetch('https://paystack.co', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${secretKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: customer.email,
+          amount: Math.round(Number(chargeAmount.toString()) * 100), // pesewas / cents
+          currency: body.currency,
+          reference,
+          channels: ['mobile_money', 'card'],
+          callback_url: `${callbackUrl}?psk_ref=${reference}&orderId=${created.order.id}`,
+          metadata: {
+            orderId: created.order.id,
+            orderNumber: created.order.orderNumber,
+            depositPct: pct,
+          },
+        }),
+      });
+      const pskData: any = await response.json();
+      if (!response.ok || !pskData.status) {
+        throw new BadRequestException(pskData.message || 'Paystack initialization failed');
+      }
+      return {
+        mode: 'LIVE_PAYSTACK',
+        authorizationUrl: pskData.data.authorization_url,
+        reference,
+        orderId: created.order.id,
+        orderNumber: created.order.orderNumber,
+        chargeAmount: chargeAmount.toString(),
+      };
+    }
+
+    // 3. Local Sandbox simulation when no secret key is configured yet
+    return {
+      mode: 'SANDBOX_SIMULATION',
+      authorizationUrl: `${callbackUrl}?psk_ref=${reference}&orderId=${created.order.id}&sim_amount=${chargeAmount.toString()}`,
+      reference,
+      orderId: created.order.id,
+      orderNumber: created.order.orderNumber,
+      chargeAmount: chargeAmount.toString(),
+    };
+  }
+
+  @Post('paystack/verify')
+  async verifyPaystack(@Body() body: { reference: string; orderId: string; simAmount?: string }) {
+    const order = await this.prisma.db.orm.public.Order.where({ id: body.orderId }).first();
+    if (!order) throw new NotFoundException('Order not found');
+
+    const secretKey = process.env['PAYSTACK_SECRET_KEY'] || '';
+    let verifiedAmount = new BigNumber(body.simAmount || order.totalAmount.toString());
+    let gatewayLabel = 'PAYSTACK_MOMO_CARD';
+
+    if (secretKey && !secretKey.includes('your_paystack_secret_key')) {
+      const res = await fetch(`https://paystack.co{encodeURIComponent(body.reference)}`, {
+        headers: { Authorization: `Bearer ${secretKey}` },
+      });
+      const data: any = await res.json();
+      if (!res.ok || data.data?.status !== 'success') {
+        throw new BadRequestException('Paystack transaction not verified as successful');
+      }
+      verifiedAmount = new BigNumber(String(data.data.amount)).dividedBy('100');
+      gatewayLabel = `PAYSTACK_${String(data.data.channel || 'MOMO').toUpperCase()}`;
+    }
+
+    const existingPayment = await this.prisma.db.orm.public.Payment.where({ reference: body.reference }).first();
+    if (!existingPayment) {
+      const prevPaid = new BigNumber(order.amountPaid.toString());
+      const newPaid = prevPaid.plus(verifiedAmount);
+      const total = new BigNumber(order.totalAmount.toString());
+      const isFullyPaid = newPaid.isGreaterThanOrEqualTo(total);
+
+      await this.prisma.db.orm.public.Payment.create({
+        orderId: order.id,
+        gateway: gatewayLabel,
+        reference: body.reference,
+        currency: order.currency,
+        amount: verifiedAmount,
+        isDeposit: !isFullyPaid,
+      });
+
+      await this.prisma.db.orm.public.Order.where({ id: order.id }).updateFirst({
+        amountPaid: newPaid,
+        status: isFullyPaid ? 'CONFIRMED' : 'PENDING_DEPOSIT',
+      });
+    }
+
+    return this.prisma.db.orm.public.Order.where({ id: order.id }).first();
+  }
+
+  @Post('orders/:orderId/balance')
+  async collectRemainingBalance(
+    @Param('orderId') orderId: string,
+    @Body() body: { gateway: 'MOMO_DIRECT' | 'CARD_POS' | 'CASH_POS'; amount?: number },
+  ) {
+    const order = await this.prisma.db.orm.public.Order.where({ id: orderId }).first();
+    if (!order) throw new NotFoundException('Order not found');
+
+    const total = new BigNumber(order.totalAmount.toString());
+    const alreadyPaid = new BigNumber(order.amountPaid.toString());
+    const remaining = total.minus(alreadyPaid);
+
+    if (remaining.isLessThanOrEqualTo(new BigNumber('0'))) {
+      throw new BadRequestException('Order balance is already settled');
+    }
+
+    const paymentAmount = body.amount ? new BigNumber(String(body.amount)) : remaining;
+    const updatedPaid = alreadyPaid.plus(paymentAmount);
+    const isFullyPaid = updatedPaid.isGreaterThanOrEqualTo(total);
+
+    await this.prisma.db.orm.public.Payment.create({
+      orderId: order.id,
+      gateway: body.gateway || 'MOMO_DIRECT',
+      reference: `BAL-${Date.now()}`,
+      currency: order.currency,
+      amount: paymentAmount,
+      isDeposit: !isFullyPaid,
+    });
+
+    await this.prisma.db.orm.public.Order.where({ id: order.id }).updateFirst({
+      amountPaid: updatedPaid,
+      status: isFullyPaid ? 'CONFIRMED' : 'PENDING_DEPOSIT',
+    });
+
+    return {
+      ok: true,
+      orderNumber: order.orderNumber,
+      collected: paymentAmount.toString(),
+      amountPaid: updatedPaid.toString(),
+      status: isFullyPaid ? 'CONFIRMED' : 'PENDING_DEPOSIT',
+    };
+  }
+}
+
+--- C:\Users\DELL\Desktop\EX-ACD ERP\apps\api\src\pos\pos.controller.ts ---
+import { Body, Controller, Get, Post } from '@nestjs/common';
+import { BigNumber } from '@prisma/orm-postgres/runtime';
+import { OrdersService, type CreateOrderItemDto } from '../orders/orders.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+@Controller('pos')
+export class PosController {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly ordersService: OrdersService,
+  ) {}
+
+  @Get('clients')
+  getClients() {
+    return this.prisma.db.orm.public.User.all();
+  }
+
+  @Post('clients')
+  createWalkInClient(@Body() body: { fullName: string; phone: string; email?: string }) {
+    const email = body.email || `walkin.${Date.now()}@ex-acd.local`;
+    return this.prisma.db.orm.public.User.create({
+      fullName: body.fullName,
+      phone: body.phone,
+      email,
+      passwordHash: 'walkin_pos_account',
+      role: 'CUSTOMER',
+      preferredCurrency: 'GHS',
+    });
+  }
+
+  @Post('checkout')
+  async posCheckout(
+    @Body()
+    body: {
+      customerId: string;
+      currency: 'GHS' | 'USD';
+      gateway: 'MOMO_DIRECT' | 'CARD_POS' | 'CASH_POS';
+      depositAmount: number;
+      items: CreateOrderItemDto[];
+    },
+  ) {
+    const created = await this.ordersService.createPolymorphicOrder({
+      customerId: body.customerId,
+      channel: 'SHOWROOM_POS',
+      currency: body.currency,
+      items: body.items,
+    });
+
+    const paid = new BigNumber(String(body.depositAmount));
+    const total = new BigNumber(created.order.totalAmount.toString());
+    const isDeposit = paid.isLessThan(total);
+
+    await this.prisma.db.orm.public.Order.where({ id: created.order.id }).updateFirst({
+      amountPaid: paid,
+      status: isDeposit ? 'PENDING_DEPOSIT' : 'CONFIRMED',
+    });
+
+    await this.prisma.db.orm.public.Payment.create({
+      orderId: created.order.id,
+      gateway: body.gateway,
+      reference: `POS-${Date.now()}`,
+      currency: body.currency,
+      amount: paid,
+      isDeposit,
+    });
+
+    return { ...created, amountPaid: paid.toString(), isDeposit };
+  }
+
+  @Get('fittings')
+  getFittings() {
+    return this.prisma.db.orm.public.FittingAppointment.all();
+  }
+
+  @Post('fittings')
+  createFitting(@Body() body: { clientId: string; scheduledFor: string; location?: string; notes?: string }) {
+    return this.prisma.db.orm.public.FittingAppointment.create({
+      customerId: body.clientId,
+      scheduledFor: new Date(body.scheduledFor) as any,
+      locationType: body.location || 'OSU_SHOWROOM_ACCRA', status: 'SCHEDULED',
+      notes: body.notes || 'Bespoke Tailoring Fitting',
+    });
+  }
+
+  @Post('auth')
+  async clientAuth(@Body() body: { email: string; fullName?: string; phone?: string }) {
+    const cleanEmail = body.email.trim().toLowerCase();
+    const existing = await this.prisma.db.orm.public.User.where({ email: cleanEmail }).first();
+    if (existing) return existing;
+
+    return this.prisma.db.orm.public.User.create({
+      fullName: body.fullName?.trim() || cleanEmail.split('@')[0],
+      phone: body.phone?.trim() || `+233${Math.floor(200000000 + Math.random() * 799999999)}`,
+      email: cleanEmail,
+      passwordHash: 'client_portal_account',
+      role: 'CUSTOMER',
+      preferredCurrency: 'GHS',
+    });
+  }
+}
+
+--- C:\Users\DELL\Desktop\EX-ACD ERP\apps\api\src\prisma\prisma.service.ts ---
+import { Injectable } from '@nestjs/common';
+import 'dotenv/config';
+import postgres from '@prisma/orm-postgres/runtime';
+import { contractFromJson } from '@prisma/orm-postgres/static';
+import type { Contract } from './contract.d.js';
+import contractJson from './contract.json' with { type: 'json' };
+
+const contract = contractFromJson<Contract>(contractJson);
+
+@Injectable()
+export class PrismaService {
+  public readonly db = postgres({
+    contract,
+    url: process.env['DATABASE_URL']!,
+  });
+}
