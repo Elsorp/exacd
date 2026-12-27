@@ -24,6 +24,7 @@
     "@prisma/orm-target-postgres": "^8.0.0-rc.29",
     "@prisma/orm-toolchain": "^8.0.0-rc.29",
     "@types/pg": "^8.23.1",
+    "@vercel/speed-insights": "^2.1.1",
     "dotenv": "^18.0.10",
     "pg": "^8.23.1",
     "temporal-polyfill": "^1.0.9"

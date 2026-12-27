@@ -1,4 +1,5 @@
 ﻿import type { Metadata, Viewport } from "next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -36,11 +37,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${editorialSerif.variable} ${bodySans.variable} ${codeMono.variable} h-full antialiased`}
     >
       <body className="min-h-full w-full max-w-full overflow-x-hidden flex flex-col bg-[#141210] text-[#F5EFE6] selection:bg-[#B47B2B] selection:text-white">
-        {children}
+        {children}<SpeedInsights />
       </body>
     </html>
   );
 }
+
 
 
 
