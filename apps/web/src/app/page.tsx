@@ -375,7 +375,7 @@ export default function PublicStorefront() {
               React.createElement("p", { className: "font-bold text-white tracking-wider leading-snug" }, "EXOTIC AFRICA CLOTHING DESIGN & ACADEMY")
             )
           ),
-          React.createElement("p", { className: "text-[#B8AA96] leading-relaxed" }, "Handwoven Bonwire silk Kente, Goodyear-welted Osu calfskin footwear, and 15-point bespoke West African couture."),
+          React.createElement("p", { className: "text-[#B8AA96] leading-relaxed" }, "Wedding Gowns, Male & Female Outfits, Bespoke Tailoring, Sewing Academy, Ready-to-Wear (RTW), Jewellery, Fabrics & Accessories."),
           React.createElement("form", {
             onSubmit: (e: React.FormEvent) => {
               e.preventDefault();
@@ -412,19 +412,22 @@ export default function PublicStorefront() {
         ),
         React.createElement("div", { className: "space-y-2" },
           React.createElement("p", { className: "font-bold text-white uppercase tracking-wider text-[11px]" }, "Flagship Atelier"),
-          React.createElement("p", { className: "text-[#E5DEC9]" }, "14 Eleventh Lane, Osu-RE, Accra, Ghana"),
+          React.createElement("p", { className: "text-[#E5DEC9]" }, "GK-085-90375, Kpone-Katamanso Municipal District, PMB 107 MD, Greater Accra Region, GH"),
           React.createElement("p", { className: "text-amber-300 font-semibold" }, "Tel / WhatsApp: 0551002645 / 0506355446"),
+          React.createElement("p", { className: "text-[#E5DEC9] break-all" }, "Email: exacd.fashionacademy@gmail.com"),
           React.createElement("p", { className: "text-[#B8AA96]" }, "Salons: Accra • London • Paris"),
           React.createElement("button", { onClick: () => setTab("CONTACT"), className: "text-amber-400 hover:underline pt-1 block font-bold" }, "Contact Us & Concierge →")
         )
       ),
       React.createElement("div", { className: "max-w-6xl mx-auto pt-6 border-t border-white/10 flex flex-wrap justify-between items-center gap-4 text-[#B8AA96]" },
-        React.createElement("span", null, "© 2026 Exotic Africa Clothing Design & Academy (EX-ACD) • Osu Flagship Atelier, Accra, Ghana • Powered by EKAS"),
+        React.createElement("span", null, "© 2026 Exotic Africa Clothing Design & Academy (EX-ACD) • Kpone-Katamanso, Greater Accra, GH • Powered by EKAS"),
         React.createElement("a", { href: "/erp", className: "text-amber-300 hover:text-amber-200 font-semibold" }, "Staff Enterprise ERP Portal →")
       )
     )
   );
 }
+
+
 
 
 

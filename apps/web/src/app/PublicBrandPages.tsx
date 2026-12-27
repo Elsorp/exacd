@@ -146,9 +146,9 @@ export function BoutiquesSection() {
       badge: "GLOBAL HEADQUARTERS • FLAGSHIP ATELIER & ACADEMY",
       city: "Accra, Ghana",
       name: "Osu Oxford Street / Cantonments Flagship Salon",
-      address: "14 Eleventh Lane, Osu-RE, Accra, Ghana",
+      address: "GK-085-90375, Kpone-Katamanso Municipal District, PMB 107 MD, Greater Accra Region, GH",
       hours: "Mon – Sat: 9:30 AM – 7:30 PM (Private Sunday fittings by appointment)",
-      contact: "0551002645 / 0506355446 • concierge@ex-acd.com",
+      contact: "0551002645 / 0506355446 • exacd.fashionacademy@gmail.com",
       services: ["15-Point Bespoke Measuring", "Bridal & Ceremonial Couture", "EX-ACD Fashion Academy Campus", "Same-Day Accra VIP Delivery"]
     },
     {
@@ -282,11 +282,11 @@ export function ContactSection({ apiUrl, onNotify }: { apiUrl: string; onNotify:
     React.createElement("div", { className: "grid lg:grid-cols-12 gap-6" },
       React.createElement("div", { className: "lg:col-span-5 space-y-4" },
         React.createElement("div", { className: "bg-[#14110E] border border-amber-500/25 rounded-2xl p-6 space-y-4" },
-          React.createElement("h3", { className: "text-lg font-bold text-amber-300" }, "Accra Flagship & Campus"),
+          React.createElement("h3", { className: "text-lg font-bold text-amber-300" }, "Headquarters & Sewing Academy Campus"),
           React.createElement("div", { className: "space-y-2.5 text-xs text-zinc-200" },
-            React.createElement("p", null, React.createElement("strong", { className: "text-white block" }, "Atelier Address:"), "14 Eleventh Lane, Osu-RE, Accra, Ghana"),
+            React.createElement("p", null, React.createElement("strong", { className: "text-white block" }, "Atelier Address:"), "GK-085-90375, Kpone-Katamanso Municipal District, PMB 107 MD, Greater Accra Region, GH"),
             React.createElement("p", null, React.createElement("strong", { className: "text-white block" }, "Direct Concierge & WhatsApp:"), "+233 (0) 55 100 2645 / +233 (0) 50 635 5446"),
-            React.createElement("p", null, React.createElement("strong", { className: "text-white block" }, "Electronic Mail:"), "concierge@ex-acd.com • admissions@ex-acd.com"),
+            React.createElement("p", null, React.createElement("strong", { className: "text-white block" }, "Electronic Mail:"), "exacd.fashionacademy@gmail.com"),
             React.createElement("p", null, React.createElement("strong", { className: "text-white block" }, "Salon & Academy Hours:"), "Monday – Saturday, 9:00 AM – 7:00 PM GMT")
           ),
           React.createElement("button", {
@@ -321,7 +321,10 @@ export function ContactSection({ apiUrl, onNotify }: { apiUrl: string; onNotify:
           React.createElement("div", null,
             React.createElement("label", { className: "block text-[11px] font-semibold uppercase tracking-wider text-amber-200/80 mb-1" }, "Department / Inquiry Topic"),
             React.createElement("select", { value: subject, onChange: (e) => setSubject((e.target as HTMLSelectElement).value), className: "w-full bg-[#0D0B09] border border-zinc-700 focus:border-amber-400 outline-none rounded-xl px-3.5 py-2.5 text-xs text-white" },
-              React.createElement("option", { value: "Bespoke Couture Fitting (Osu Atelier)" }, "Bespoke Couture Fitting (Osu Atelier)"),
+              React.createElement("option", { value: "Wedding Gowns & Bridal Couture" }, "Wedding Gowns & Bridal Couture"),
+              React.createElement("option", { value: "Male & Female Bespoke Outfits" }, "Male & Female Bespoke Outfits"),
+              React.createElement("option", { value: "Sewing Academy Admissions" }, "Sewing Academy Admissions"),
+              React.createElement("option", { value: "Ready-to-Wear (RTW), Jewellery & Fabrics" }, "Ready-to-Wear (RTW), Jewellery & Fabrics"),
               React.createElement("option", { value: "EX-ACD Fashion Academy Admissions" }, "EX-ACD Fashion Academy Admissions"),
               React.createElement("option", { value: "Ghana Artisan Shops & Vendor Onboarding" }, "Ghana Artisan Shops & Vendor Onboarding"),
               React.createElement("option", { value: "Investor Relations & Global Stockists" }, "Investor Relations & Global Stockists"),
@@ -338,4 +341,6 @@ export function ContactSection({ apiUrl, onNotify }: { apiUrl: string; onNotify:
     )
   );
 }
+
+
 
