@@ -1,3 +1,4 @@
+import * as crypto from 'node:crypto';
 ﻿import { Body, Controller, Get, Post } from '@nestjs/common';
 import { BigNumber } from '@prisma/orm-postgres/runtime';
 import { OrdersService, type CreateOrderItemDto } from '../orders/orders.service.js';
@@ -18,7 +19,7 @@ export class PosController {
   @Post('clients')
   createWalkInClient(@Body() body: { fullName: string; phone: string; email?: string }) {
     const email = body.email || `walkin.${Date.now()}@ex-acd.local`;
-    return this.prisma.db.orm.public.User.create({
+    return this.prisma.db.orm.public.User.create({ id: crypto.randomUUID(), updatedAt: new Date(),
       fullName: body.fullName,
       phone: body.phone,
       email,
@@ -55,7 +56,7 @@ export class PosController {
       status: isDeposit ? 'PENDING_DEPOSIT' : 'CONFIRMED',
     });
 
-    await this.prisma.db.orm.public.Payment.create({
+    await this.prisma.db.orm.public.Payment.create({ id: crypto.randomUUID(),
       orderId: created.order.id,
       gateway: body.gateway,
       reference: `POS-${Date.now()}`,
@@ -74,7 +75,7 @@ export class PosController {
 
   @Post('fittings')
   createFitting(@Body() body: { clientId: string; scheduledFor: string; location?: string; notes?: string }) {
-    return this.prisma.db.orm.public.FittingAppointment.create({
+    return this.prisma.db.orm.public.FittingAppointment.create({ id: crypto.randomUUID(),
       customerId: body.clientId,
       scheduledFor: new Date(body.scheduledFor) as any,
       locationType: body.location || 'OSU_SHOWROOM_ACCRA', status: 'SCHEDULED',
@@ -88,7 +89,7 @@ export class PosController {
     const existing = await this.prisma.db.orm.public.User.where({ email: cleanEmail }).first();
     if (existing) return existing;
 
-    return this.prisma.db.orm.public.User.create({
+    return this.prisma.db.orm.public.User.create({ id: crypto.randomUUID(), updatedAt: new Date(),
       fullName: body.fullName?.trim() || cleanEmail.split('@')[0],
       phone: body.phone?.trim() || `+233${Math.floor(200000000 + Math.random() * 799999999)}`,
       email: cleanEmail,

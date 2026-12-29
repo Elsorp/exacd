@@ -5,6 +5,11 @@ import { OperationsService } from './operations.service.js';
 export class OperationsController {
   constructor(private readonly ops: OperationsService) {}
 
+  @Get('finance-summary')
+  getFinanceSummary() {
+    return this.ops.getFinanceSummary();
+  }
+
   @Get()
   getAll() {
     return this.ops.getAll();
@@ -66,5 +71,15 @@ export class OperationsController {
   @Post('visitors')
   trackVisitor(@Body() body: { increment?: boolean }) {
     return this.ops.recordVisit(body?.increment !== false);
+  }
+
+  @Post('material-lots')
+  addMaterialLot(@Body() body: any) {
+    return this.ops.addMaterialLot(body);
+  }
+
+  @Patch('jobs/:jobId/labor')
+  recordJobLabor(@Param('jobId') jobId: string, @Body() body: any) {
+    return this.ops.recordJobLabor(jobId, body);
   }
 }

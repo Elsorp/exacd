@@ -1,155 +1,94 @@
-﻿import { Injectable } from '@nestjs/common';
-import * as fs from 'node:fs';
-import * as path from 'node:path';
-
-export interface OperationsStore {
-  qa: Record<string, { passed: boolean; note: string; updatedAt: string }>;
-  logistics: Record<string, { carrier: string; waybill: string; dispatched: boolean; updatedAt: string }>;
-  concierge: Array<{ id: string; customerId: string; customerName: string; phone: string; notes: string; scheduledAt: string; status: string }>;
-  hr: Array<{ id: string; name: string; department: string; email: string; shift: string; salaryGHS: number; status: 'ON_DUTY' | 'ON_LEAVE' }>;
-  marketing: Array<{ id: string; title: string; city: string; date: string; rsvps: number; status: 'LIVE' | 'PLANNING' | 'COMPLETED' }>;
-  visitorCount?: number;
-  looms: Array<{ id: string; batchCode: string; weavePattern: string; originTown: string; masterWeaver: string; stripsCompleted: number; stripsTarget: number; dyeType: string; status: 'WEAVING' | 'DYEING' | 'READY_FOR_ATELIER' }>;
-  investors: Array<{ id: string; fullName: string; organization: string; email: string; phone: string; tier: string; amountRange: string; notes: string; createdAt: string }>;
-  vendors: Array<{
-    id: string;
-    shopName: string;
-    ownerName: string;
-    location: string;
-    phone: string;
-    category: string;
-    productTitle: string;
-    priceGHS: number;
-    priceUSD: number;
-    description: string;
-    approved: boolean;
-    createdAt: string;
-  }>;
-}
-
-const DATA_FILE = path.resolve(process.cwd(), 'operations-data.json');
-
-const SEED_OPS: OperationsStore = {
-  qa: {},
-  logistics: {},
-  concierge: [],
-  hr: [
-    { id: 'EXACD-001', name: 'Ex-ACD Creative Director', department: 'Executive & Management', email: 'director@ex-acd.com', shift: '09:00 - 18:00', salaryGHS: 14500, status: 'ON_DUTY' },
-    { id: 'EXACD-002', name: 'Master Tailor Kwame', department: 'Atelier & Tailoring', email: 'tailor@ex-acd.com', shift: '08:30 - 17:30', salaryGHS: 7800, status: 'ON_DUTY' },
-    { id: 'EXACD-003', name: 'Head of Textiles & Sourcing', department: 'Textiles & Sourcing', email: 'inventory@ex-acd.com', shift: '08:30 - 17:30', salaryGHS: 6500, status: 'ON_DUTY' },
-    { id: 'EXACD-004', name: 'Osu Showroom Lead Stylist', department: 'Osu Showroom & VIP', email: 'showroom@ex-acd.com', shift: '10:00 - 19:00', salaryGHS: 6200, status: 'ON_DUTY' },
-    { id: 'EXACD-005', name: 'Global Wholesale Director', department: 'Global B2B Wholesale', email: 'wholesale@ex-acd.com', shift: '09:00 - 18:00', salaryGHS: 9200, status: 'ON_DUTY' },
-    { id: 'EXACD-006', name: 'Accra Finance Controller', department: 'Finance & Treasury', email: 'finance@ex-acd.com', shift: '09:00 - 17:00', salaryGHS: 8500, status: 'ON_DUTY' },
-    { id: 'EXACD-007', name: 'Ex-ACD Academy Dean', department: 'Fashion Academy', email: 'academy@ex-acd.com', shift: '09:00 - 17:00', salaryGHS: 7400, status: 'ON_DUTY' },
-    { id: 'EXACD-008', name: 'Osu QA & Finishing Lead', department: 'Quality Control & Finishing', email: 'qa@ex-acd.com', shift: '09:00 - 18:00', salaryGHS: 5400, status: 'ON_DUTY' },
-    { id: 'EXACD-009', name: 'Accra Dispatch Coordinator', department: 'Logistics & Dispatch', email: 'logistics@ex-acd.com', shift: '09:00 - 18:00', salaryGHS: 4800, status: 'ON_DUTY' },
-    { id: 'EXACD-010', name: 'VIP Concierge Lead', department: 'Customer Care & Concierge', email: 'concierge@ex-acd.com', shift: '10:00 - 19:00', salaryGHS: 5100, status: 'ON_DUTY' },
-    { id: 'EXACD-011', name: 'HR & People Operations Lead', department: 'Human Resources & Payroll', email: 'hr@ex-acd.com', shift: '09:00 - 17:00', salaryGHS: 6800, status: 'ON_DUTY' },
-    { id: 'EXACD-012', name: 'Runway PR & Brand Manager', department: 'Marketing, PR & Runway', email: 'marketing@ex-acd.com', shift: '09:30 - 18:30', salaryGHS: 7100, status: 'ON_DUTY' },
-  ],
-  marketing: [
-    { id: 'CMP-01', title: 'Accra Heritage & Street 2027 Private Trunk Show', city: 'Osu Flagship, Accra', date: '2027-01-24', rsvps: 84, status: 'LIVE' },
-    { id: 'CMP-02', title: 'London Fashion Week - Bonwire Silk Capsule', city: 'Mayfair, London', date: '2027-02-20', rsvps: 140, status: 'PLANNING' },
-    { id: 'CMP-03', title: 'Paris Showroom Buyer Preview & Press Day', city: 'Le Marais, Paris', date: '2027-03-04', rsvps: 62, status: 'PLANNING' },
-  ],
-  visitorCount: 14280,
-  looms: [
-    { id: 'LOOM-01', batchCode: 'BNW-2027-01', weavePattern: 'Asasia Royal Gold & Obsidian Silk', originTown: 'Bonwire, Ashanti', masterWeaver: 'Nana Yaw Mensah', stripsCompleted: 18, stripsTarget: 24, dyeType: 'Natural Gold & Indigo Silk', status: 'WEAVING' },
-    { id: 'LOOM-02', batchCode: 'AGT-2027-02', weavePattern: 'Adanudo Ceremonial Ewe Strip', originTown: 'Agotime-Kpetoe, Volta', masterWeaver: 'Togbe Kwasi', stripsCompleted: 24, stripsTarget: 24, dyeType: 'Organic Cotton & Raw Silk', status: 'READY_FOR_ATELIER' },
-    { id: 'LOOM-03', batchCode: 'TML-2027-03', weavePattern: 'Heavyweight Indigo Fugu Strip', originTown: 'Tamale, Northern', masterWeaver: 'Ibrahim Abdulai', stripsCompleted: 9, stripsTarget: 20, dyeType: 'Fermented Natural Indigo', status: 'DYEING' },
-  ],
-  investors: [],
-  vendors: [
-    {
-      id: 'VND-01',
-      shopName: 'Bonwire Royal Looms Guild',
-      ownerName: 'Nana Yaw Mensah',
-      location: 'Bonwire, Ashanti Region',
-      phone: '+233244551100',
-      category: 'Handwoven Kente & Textiles',
-      productTitle: '24-Strip Asasia Royal Silk Kente Cloth (Full Piece)',
-      priceGHS: 3800,
-      priceUSD: 265,
-      description: 'Authentic double-weave Bonwire silk Kente cloth hand-loomed over 21 days with gold metallic accents.',
-      approved: true,
-      createdAt: '2026-12-18T10:00:00.000Z',
-    },
-    {
-      id: 'VND-02',
-      shopName: 'Krobo Heritage Glass & Brass',
-      ownerName: 'Akosua Tetteh',
-      location: 'Odumase-Krobo, Eastern Region',
-      phone: '+233208844220',
-      category: 'Artisan Jewelry & Accessories',
-      productTitle: 'Recycled Powder-Glass & Lost-Wax Brass Collar Set',
-      priceGHS: 650,
-      priceUSD: 48,
-      description: 'Hand-kilned Krobo powder-glass beads paired with Ashanti lost-wax cast brass pendants.',
-      approved: true,
-      createdAt: '2026-12-19T12:00:00.000Z',
-    },
-    {
-      id: 'VND-03',
-      shopName: 'Tamale Smock & Fugu Collective',
-      ownerName: 'Ibrahim Abdulai',
-      location: 'Tamale, Northern Region',
-      phone: '+233249912345',
-      category: 'Northern Fugu & Batakari',
-      productTitle: 'Hand-Spun Indigo Strip Fugu Tunic & Hat',
-      priceGHS: 1450,
-      priceUSD: 105,
-      description: 'Heavyweight hand-loomed northern cotton strip smock with intricate hand-embroidered neckline.',
-      approved: true,
-      createdAt: '2026-12-20T14:00:00.000Z',
-    },
-  ],
-};
+import * as crypto from 'node:crypto';
+import { Injectable } from '@nestjs/common';
+import { BigNumber } from '@prisma/orm-postgres/runtime';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class OperationsService {
-  private readStore(): OperationsStore {
-    try {
-      if (fs.existsSync(DATA_FILE)) {
-        const parsed = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-        return {
-          ...SEED_OPS,
-          ...parsed,
-          visitorCount: typeof parsed.visitorCount === 'number' ? parsed.visitorCount : 14280,
-          looms: Array.isArray(parsed.looms) ? parsed.looms : SEED_OPS.looms,
-          investors: Array.isArray(parsed.investors) ? parsed.investors : [],
-          vendors: Array.isArray(parsed.vendors) ? parsed.vendors : SEED_OPS.vendors,
-        };
-      }
-    } catch {}
-    this.writeStore(SEED_OPS);
-    return SEED_OPS;
+  constructor(private readonly prisma: PrismaService) {}
+
+  async getAll() {
+    const [
+      qualityChecks, shipments, staffProfiles, campaigns, looms,
+      investors, vendors, materialLots, studioResources, visitorMetric,
+    ] = await Promise.all([
+      this.prisma.db.orm.public.QualityCheck.all(),
+      this.prisma.db.orm.public.Shipment.all(),
+      this.prisma.db.orm.public.StaffProfile.all(),
+      this.prisma.db.orm.public.MarketingCampaign.all(),
+      this.prisma.db.orm.public.LoomBatch.all(),
+      this.prisma.db.orm.public.InvestorInquiry.all(),
+      this.prisma.db.orm.public.VendorListing.all(),
+      this.prisma.db.orm.public.MaterialLot.all(),
+      this.prisma.db.orm.public.StudioResource.all(),
+      this.prisma.db.orm.public.SystemMetric.where({ key: 'STOREFRONT_VISITOR_COUNT' }).first(),
+    ]);
+
+    const qa: Record<string, { passed: boolean; note: string; updatedAt: Date }> = {};
+    for (const q of qualityChecks) {
+      qa[q.productionJobId] = { passed: q.passed, note: q.note, updatedAt: q.updatedAt };
+    }
+
+    const logistics: Record<string, { carrier: string; waybill: string; dispatched: boolean; updatedAt: Date }> = {};
+    for (const s of shipments) {
+      logistics[s.orderId] = { carrier: s.carrier, waybill: s.waybill, dispatched: s.dispatched, updatedAt: s.updatedAt };
+    }
+
+    return {
+      qa,
+      logistics,
+      concierge: [],
+      hr: staffProfiles.map((s) => ({
+        id: s.staffCode,
+        dbId: s.id,
+        name: s.fullName,
+        department: s.department,
+        email: s.email,
+        shift: s.shift,
+        salaryGHS: Number(s.salaryGHS),
+        status: s.status as 'ON_DUTY' | 'ON_LEAVE',
+      })),
+      marketing: campaigns,
+      visitorCount: visitorMetric?.intValue ?? 14280,
+      looms,
+      materialLots: materialLots.map((m) => ({
+        ...m,
+        initialQuantity: Number(m.initialQuantity),
+        quantityRemaining: Number(m.quantityRemaining),
+        shrinkagePct: Number(m.shrinkagePct),
+      })),
+      studioResources,
+      investors,
+      vendors: vendors.map((v) => ({
+        ...v,
+        priceGHS: Number(v.priceGHS),
+        priceUSD: Number(v.priceUSD),
+      })),
+    };
   }
 
-  private writeStore(store: OperationsStore) {
-    fs.writeFileSync(DATA_FILE, JSON.stringify(store, null, 2), 'utf8');
+  async saveQa(jobId: string, passed: boolean, note: string) {
+    const existing = await this.prisma.db.orm.public.QualityCheck.where({ productionJobId: jobId }).first();
+    if (existing) {
+      await this.prisma.db.orm.public.QualityCheck.where({ id: existing.id }).updateFirst({ passed, note: note || '' });
+    } else {
+      await this.prisma.db.orm.public.QualityCheck.create({ id: crypto.randomUUID(), updatedAt: new Date(), productionJobId: jobId, passed, note: note || '' });
+    }
+    return { passed, note: note || '', updatedAt: new Date().toISOString() };
   }
 
-  getAll() {
-    return this.readStore();
+  async saveLogistics(orderId: string, carrier: string, waybill: string, dispatched: boolean) {
+    const existing = await this.prisma.db.orm.public.Shipment.where({ orderId }).first();
+    if (existing) {
+      await this.prisma.db.orm.public.Shipment.where({ id: existing.id }).updateFirst({ carrier, waybill, dispatched });
+    } else {
+      await this.prisma.db.orm.public.Shipment.create({ id: crypto.randomUUID(), updatedAt: new Date(), orderId, carrier, waybill, dispatched });
+    }
+    return { carrier, waybill, dispatched, updatedAt: new Date().toISOString() };
   }
 
-  saveQa(jobId: string, passed: boolean, note: string) {
-    const store = this.readStore();
-    store.qa[jobId] = { passed, note: note || '', updatedAt: new Date().toISOString() };
-    this.writeStore(store);
-    return store.qa[jobId];
-  }
-
-  saveLogistics(orderId: string, carrier: string, waybill: string, dispatched: boolean) {
-    const store = this.readStore();
-    store.logistics[orderId] = { carrier, waybill, dispatched, updatedAt: new Date().toISOString() };
-    this.writeStore(store);
-    return store.logistics[orderId];
-  }
-
-  addConcierge(dto: { customerId: string; customerName: string; phone: string; notes: string }) {
-    const store = this.readStore();
-    const item = {
+  async addConcierge(dto: { customerId: string; customerName: string; phone: string; notes: string }) {
+    return {
       id: `FIT-${Date.now()}`,
       customerId: dto.customerId || '',
       customerName: dto.customerName || 'VIP Client',
@@ -158,50 +97,47 @@ export class OperationsService {
       scheduledAt: new Date().toISOString(),
       status: 'CONFIRMED',
     };
-    store.concierge.unshift(item);
-    this.writeStore(store);
-    return item;
   }
 
-  toggleHrStatus(staffId: string) {
-    const store = this.readStore();
-    const member = store.hr.find((m) => m.id === staffId);
-    if (member) {
-      member.status = member.status === 'ON_DUTY' ? 'ON_LEAVE' : 'ON_DUTY';
-      this.writeStore(store);
-    }
-    return member;
+  async toggleHrStatus(staffId: string) {
+    const staff =
+      (await this.prisma.db.orm.public.StaffProfile.where({ staffCode: staffId }).first()) ??
+      (await this.prisma.db.orm.public.StaffProfile.where({ id: staffId }).first());
+    if (!staff) return null;
+    const nextStatus = staff.status === 'ON_DUTY' ? 'ON_LEAVE' : 'ON_DUTY';
+    await this.prisma.db.orm.public.StaffProfile.where({ id: staff.id }).updateFirst({ status: nextStatus });
+    return {
+      id: staff.staffCode,
+      dbId: staff.id,
+      name: staff.fullName,
+      department: staff.department,
+      email: staff.email,
+      shift: staff.shift,
+      salaryGHS: Number(staff.salaryGHS),
+      status: nextStatus,
+    };
   }
 
-  addCampaign(dto: { title: string; city: string; date: string }) {
-    const store = this.readStore();
-    const item = {
-      id: `CMP-${Date.now()}`,
+  async addCampaign(dto: { title: string; city: string; date: string }) {
+    return this.prisma.db.orm.public.MarketingCampaign.create({ id: crypto.randomUUID(),
       title: dto.title,
       city: dto.city || 'Accra',
       date: dto.date || '2027-03-15',
       rsvps: 1,
-      status: 'LIVE' as const,
-    };
-    store.marketing.unshift(item);
-    this.writeStore(store);
-    return item;
+      status: 'LIVE',
+    });
   }
 
-  rsvpCampaign(id: string) {
-    const store = this.readStore();
-    const cmp = store.marketing.find((c) => c.id === id);
-    if (cmp) {
-      cmp.rsvps += 1;
-      this.writeStore(store);
-    }
-    return cmp;
+  async rsvpCampaign(id: string) {
+    const cmp = await this.prisma.db.orm.public.MarketingCampaign.where({ id }).first();
+    if (!cmp) return null;
+    const nextRsvps = cmp.rsvps + 1;
+    await this.prisma.db.orm.public.MarketingCampaign.where({ id: cmp.id }).updateFirst({ rsvps: nextRsvps });
+    return { ...cmp, rsvps: nextRsvps };
   }
 
-  addInvestor(dto: { fullName: string; organization: string; email: string; phone: string; tier: string; amountRange: string; notes: string }) {
-    const store = this.readStore();
-    const item = {
-      id: `INV-${Date.now()}`,
+  async addInvestor(dto: any) {
+    return this.prisma.db.orm.public.InvestorInquiry.create({ id: crypto.randomUUID(),
       fullName: dto.fullName,
       organization: dto.organization || 'Private Angel Investor',
       email: dto.email,
@@ -209,91 +145,142 @@ export class OperationsService {
       tier: dto.tier || 'Equity & Atelier Expansion',
       amountRange: dto.amountRange || '$25,000 - $100,000',
       notes: dto.notes || '',
-      createdAt: new Date().toISOString(),
-    };
-    store.investors.unshift(item);
-    this.writeStore(store);
-    return item;
+    });
   }
 
-  addVendorListing(dto: {
-    shopName: string;
-    ownerName: string;
-    location: string;
-    phone: string;
-    category: string;
-    productTitle: string;
-    priceGHS: number;
-    priceUSD: number;
-    description: string;
-  }) {
-    const store = this.readStore();
-    const item = {
-      id: `VND-${Date.now()}`,
+  async addVendorListing(dto: any) {
+    const created = await this.prisma.db.orm.public.VendorListing.create({ id: crypto.randomUUID(),
       shopName: dto.shopName,
       ownerName: dto.ownerName,
       location: dto.location || 'Accra, Ghana',
       phone: dto.phone || '',
       category: dto.category || 'Artisan Craft & Textiles',
       productTitle: dto.productTitle,
-      priceGHS: Number(dto.priceGHS || 500),
-      priceUSD: Number(dto.priceUSD || 38),
+      priceGHS: new BigNumber(String(dto.priceGHS || 500)),
+      priceUSD: new BigNumber(String(dto.priceUSD || 38)),
       description: dto.description || '',
       approved: true,
-      createdAt: new Date().toISOString(),
-    };
-    store.vendors.unshift(item);
-    this.writeStore(store);
-    return item;
+    });
+    return { ...created, priceGHS: Number(created.priceGHS), priceUSD: Number(created.priceUSD) };
   }
-  addLoomBatch(dto: { weavePattern: string; originTown: string; masterWeaver: string; stripsTarget: number; dyeType: string }) {
-    const store = this.readStore();
-    const item = {
-      id: `LOOM-${Date.now()}`,
-      batchCode: `BNW-2027-${Math.floor(10 + Math.random() * 89)}`,
+
+  async addLoomBatch(dto: any) {
+    return this.prisma.db.orm.public.LoomBatch.create({ id: crypto.randomUUID(),
+      batchCode: `BNW-2027-${Math.floor(100 + Math.random() * 899)}`,
       weavePattern: dto.weavePattern,
       originTown: dto.originTown || 'Bonwire, Ashanti',
       masterWeaver: dto.masterWeaver || 'Master Weaver',
       stripsCompleted: 0,
       stripsTarget: Number(dto.stripsTarget || 24),
       dyeType: dto.dyeType || 'Natural Silk & Indigo',
-      status: 'WEAVING' as const,
-    };
-    store.looms.unshift(item);
-    this.writeStore(store);
-    return item;
+      status: 'WEAVING',
+      rawMaterialId: dto.rawMaterialId ?? null,
+    });
   }
 
-  advanceLoomBatch(id: string) {
-    const store = this.readStore();
-    const loom = store.looms.find((l) => l.id === id);
-    if (loom) {
-      loom.stripsCompleted = Math.min(loom.stripsTarget, loom.stripsCompleted + 6);
-      if (loom.stripsCompleted >= loom.stripsTarget) {
-        loom.status = 'READY_FOR_ATELIER';
-      }
-      this.writeStore(store);
-    }
-    return loom;
+  async advanceLoomBatch(id: string) {
+    const loom =
+      (await this.prisma.db.orm.public.LoomBatch.where({ id }).first()) ??
+      (await this.prisma.db.orm.public.LoomBatch.where({ batchCode: id }).first());
+    if (!loom) return null;
+    const nextStrips = Math.min(loom.stripsTarget, loom.stripsCompleted + 6);
+    const nextStatus = nextStrips >= loom.stripsTarget ? 'READY_FOR_ATELIER' : loom.status;
+    await this.prisma.db.orm.public.LoomBatch.where({ id: loom.id }).updateFirst({
+      stripsCompleted: nextStrips,
+      status: nextStatus,
+    });
+    return { ...loom, stripsCompleted: nextStrips, status: nextStatus };
   }
 
-  toggleVendorApproval(id: string) {
-    const store = this.readStore();
-    const v = store.vendors.find((x) => x.id === id);
-    if (v) {
-      v.approved = !v.approved;
-      this.writeStore(store);
-    }
-    return v;
+  async toggleVendorApproval(id: string) {
+    const vendor = await this.prisma.db.orm.public.VendorListing.where({ id }).first();
+    if (!vendor) return null;
+    const nextApproved = !vendor.approved;
+    await this.prisma.db.orm.public.VendorListing.where({ id: vendor.id }).updateFirst({ approved: nextApproved });
+    return { ...vendor, approved: nextApproved, priceGHS: Number(vendor.priceGHS), priceUSD: Number(vendor.priceUSD) };
   }
-  recordVisit(increment = true) {
-    const store = this.readStore();
-    const current = typeof store.visitorCount === 'number' ? store.visitorCount : 14280;
+
+  async recordVisit(increment = true) {
+    const existing = await this.prisma.db.orm.public.SystemMetric.where({ key: 'STOREFRONT_VISITOR_COUNT' }).first();
+    const current = existing?.intValue ?? 14280;
     const nextCount = increment ? current + 1 : current;
     if (increment) {
-      store.visitorCount = nextCount;
-      this.writeStore(store);
+      if (existing) {
+        await this.prisma.db.orm.public.SystemMetric.where({ key: 'STOREFRONT_VISITOR_COUNT' }).updateFirst({ intValue: nextCount });
+      } else {
+        await this.prisma.db.orm.public.SystemMetric.create({ updatedAt: new Date(), key: 'STOREFRONT_VISITOR_COUNT', intValue: nextCount });
+      }
     }
     return { count: nextCount };
+  }
+
+  async addMaterialLot(dto: { rawMaterialId: string; lotNumber: string; rollCode?: string; initialQuantity: number; shrinkagePct?: number; supplierName?: string }) {
+    const qty = Number(dto.initialQuantity || 0);
+    const mat = await this.prisma.db.orm.public.RawMaterial.where({ id: dto.rawMaterialId }).first();
+    if (mat && qty > 0) {
+      await this.prisma.db.orm.public.RawMaterial.where({ id: mat.id }).updateFirst({
+        quantityOnHand: new BigNumber((Number(mat.quantityOnHand) + qty).toFixed(2)),
+      });
+    }
+    const created = await this.prisma.db.orm.public.MaterialLot.create({
+      id: crypto.randomUUID(),
+      rawMaterialId: dto.rawMaterialId,
+      lotNumber: dto.lotNumber || `LOT-GH-${Math.floor(1000 + Math.random() * 9000)}`,
+      rollCode: dto.rollCode || `ROLL-2027-${Math.floor(100 + Math.random() * 899)}`,
+      initialQuantity: new BigNumber(qty.toFixed(2)),
+      quantityRemaining: new BigNumber(qty.toFixed(2)),
+      shrinkagePct: new BigNumber(Number(dto.shrinkagePct || 0).toFixed(2)),
+      supplierName: dto.supplierName ?? null,
+    });
+    return { ...created, initialQuantity: Number(created.initialQuantity), quantityRemaining: Number(created.quantityRemaining), shrinkagePct: Number(created.shrinkagePct) };
+  }
+
+  async recordJobLabor(jobId: string, dto: { laborPayoutGHS: number; isLaborPaid?: boolean; materialWastageQty?: number }) {
+    await this.prisma.db.orm.public.ProductionJob.where({ id: jobId }).updateFirst({
+      laborPayoutGHS: new BigNumber(Number(dto.laborPayoutGHS || 0).toFixed(2)),
+      isLaborPaid: Boolean(dto.isLaborPaid),
+      materialWastageQty: new BigNumber(Number(dto.materialWastageQty || 0).toFixed(2)),
+      updatedAt: new Date(),
+    });
+    return { jobId, ...dto, updatedAt: new Date().toISOString() };
+  }
+
+  async getFinanceSummary() {
+    const [payments, orders, enrollments, rateMetric] = await Promise.all([
+      this.prisma.db.orm.public.Payment.all(),
+      this.prisma.db.orm.public.Order.all(),
+      this.prisma.db.orm.public.AcademyEnrollment.all(),
+      this.prisma.db.orm.public.SystemMetric.where({ key: 'USD_TO_GHS_RATE_CENTS' }).first(),
+    ]);
+    const usdToGhs = (rateMetric?.intValue && rateMetric.intValue > 0 ? rateMetric.intValue : 1520) / 100;
+    const toGhs = (amt: any, cur: string, fx?: any) => {
+      const n = Number(amt || 0);
+      if (cur === 'GHS') return n;
+      const stored = Number(fx || 0);
+      return n * (stored > 1 ? stored : usdToGhs);
+    };
+    let ordersSettledGHS = 0, academySettledGHS = 0;
+    const byCurrency: Record<string, number> = { GHS: 0, USD: 0, GBP: 0, EUR: 0 };
+    for (const p of payments) {
+      const ghs = toGhs(p.amount, p.currency, p.exchangeRateToGHS);
+      byCurrency[p.currency] = (byCurrency[p.currency] || 0) + Number(p.amount || 0);
+      if (p.enrollmentId) academySettledGHS += ghs; else ordersSettledGHS += ghs;
+    }
+    const ordersReceivableGHS = orders.reduce((s, o) => s + Math.max(0, toGhs(Number(o.totalAmount) - Number(o.amountPaid), o.currency)), 0);
+    const academyReceivableGHS = enrollments.reduce((s, e) => s + Math.max(0, toGhs(Number(e.tuitionTotal) - Number(e.amountPaid), e.currency)), 0);
+    return {
+      usdToGhsRate: usdToGhs,
+      totalSettledGHS: Math.round((ordersSettledGHS + academySettledGHS) * 100) / 100,
+      ordersSettledGHS: Math.round(ordersSettledGHS * 100) / 100,
+      academySettledGHS: Math.round(academySettledGHS * 100) / 100,
+      ordersReceivableGHS: Math.round(ordersReceivableGHS * 100) / 100,
+      academyReceivableGHS: Math.round(academyReceivableGHS * 100) / 100,
+      byCurrency,
+      recentPayments: payments.slice(-10).reverse().map((p) => ({
+        id: p.id, reference: p.reference, gateway: p.gateway, currency: p.currency,
+        amount: Number(p.amount), ghsEquivalent: Math.round(toGhs(p.amount, p.currency, p.exchangeRateToGHS) * 100) / 100,
+        stream: p.enrollmentId ? 'ACADEMY' : 'FASHION_HOUSE', paidAt: p.paidAt,
+      })),
+    };
   }
 }

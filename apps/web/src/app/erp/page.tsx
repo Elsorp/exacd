@@ -21,7 +21,7 @@ import { StudioAdmin } from "../StudioAdmin";
 import { WholesalePortal } from "../WholesalePortal";
 import type { Currency, OrderRecord, Product, RawMaterial } from "../types";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4200";
+const API = (process.env.NEXT_PUBLIC_API_URL || (typeof window !== "undefined" ? `http://${window.location.hostname}:4200` : "http://localhost:4200"));
 const DEFAULT_TAB: Record<string, SaasView> = {
   SUPER_ADMIN: "EXECUTIVE",
   MASTER_TAILOR: "KANBAN",

@@ -4,8 +4,24 @@
   "target": "postgres",
   "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
   "roots": {
+    "AcademyCohort": {
+      "model": "AcademyCohort",
+      "namespace": "public"
+    },
+    "AcademyCourse": {
+      "model": "AcademyCourse",
+      "namespace": "public"
+    },
+    "AcademyEnrollment": {
+      "model": "AcademyEnrollment",
+      "namespace": "public"
+    },
     "BillOfMaterial": {
       "model": "BillOfMaterial",
+      "namespace": "public"
+    },
+    "ClassSchedule": {
+      "model": "ClassSchedule",
       "namespace": "public"
     },
     "Collection": {
@@ -18,6 +34,22 @@
     },
     "FittingAppointment": {
       "model": "FittingAppointment",
+      "namespace": "public"
+    },
+    "InvestorInquiry": {
+      "model": "InvestorInquiry",
+      "namespace": "public"
+    },
+    "LoomBatch": {
+      "model": "LoomBatch",
+      "namespace": "public"
+    },
+    "MarketingCampaign": {
+      "model": "MarketingCampaign",
+      "namespace": "public"
+    },
+    "MaterialLot": {
+      "model": "MaterialLot",
       "namespace": "public"
     },
     "MeasurementProfile": {
@@ -36,6 +68,10 @@
       "model": "Payment",
       "namespace": "public"
     },
+    "PracticalAssessment": {
+      "model": "PracticalAssessment",
+      "namespace": "public"
+    },
     "Product": {
       "model": "Product",
       "namespace": "public"
@@ -48,6 +84,10 @@
       "model": "ProductionJob",
       "namespace": "public"
     },
+    "QualityCheck": {
+      "model": "QualityCheck",
+      "namespace": "public"
+    },
     "RawMaterial": {
       "model": "RawMaterial",
       "namespace": "public"
@@ -56,8 +96,32 @@
       "model": "SerializedUnit",
       "namespace": "public"
     },
+    "Shipment": {
+      "model": "Shipment",
+      "namespace": "public"
+    },
+    "StaffProfile": {
+      "model": "StaffProfile",
+      "namespace": "public"
+    },
+    "StudentKitIssuance": {
+      "model": "StudentKitIssuance",
+      "namespace": "public"
+    },
+    "StudioResource": {
+      "model": "StudioResource",
+      "namespace": "public"
+    },
+    "SystemMetric": {
+      "model": "SystemMetric",
+      "namespace": "public"
+    },
     "User": {
       "model": "User",
+      "namespace": "public"
+    },
+    "VendorListing": {
+      "model": "VendorListing",
       "namespace": "public"
     },
     "WholesaleAccount": {
@@ -69,6 +133,608 @@
     "namespaces": {
       "public": {
         "models": {
+          "AcademyCohort": {
+            "fields": {
+              "courseId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "endDate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "instructorName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "maxCapacity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "startDate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "classSchedules": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "cohortId"
+                  ]
+                },
+                "to": {
+                  "model": "ClassSchedule",
+                  "namespace": "public"
+                }
+              },
+              "course": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "courseId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AcademyCourse",
+                  "namespace": "public"
+                }
+              },
+              "enrollments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "cohortId"
+                  ]
+                },
+                "to": {
+                  "model": "AcademyEnrollment",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "courseId": {
+                  "column": "courseId"
+                },
+                "endDate": {
+                  "column": "endDate"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "instructorName": {
+                  "column": "instructorName"
+                },
+                "maxCapacity": {
+                  "column": "maxCapacity"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "startDate": {
+                  "column": "startDate"
+                },
+                "status": {
+                  "column": "status"
+                }
+              },
+              "namespaceId": "public",
+              "table": "AcademyCohort"
+            }
+          },
+          "AcademyCourse": {
+            "fields": {
+              "code": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "durationWeeks": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "instructorName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "isActive": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "level": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/enum@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "typeName": "CourseLevel"
+                  }
+                }
+              },
+              "nextCohortDate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "seatsTotal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "syllabusSummary": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "title": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tuitionGHS": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "tuitionUSD": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              }
+            },
+            "relations": {
+              "cohorts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "courseId"
+                  ]
+                },
+                "to": {
+                  "model": "AcademyCohort",
+                  "namespace": "public"
+                }
+              },
+              "enrollments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "courseId"
+                  ]
+                },
+                "to": {
+                  "model": "AcademyEnrollment",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "code": {
+                  "column": "code"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "durationWeeks": {
+                  "column": "durationWeeks"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "instructorName": {
+                  "column": "instructorName"
+                },
+                "isActive": {
+                  "column": "isActive"
+                },
+                "level": {
+                  "column": "level"
+                },
+                "nextCohortDate": {
+                  "column": "nextCohortDate"
+                },
+                "seatsTotal": {
+                  "column": "seatsTotal"
+                },
+                "syllabusSummary": {
+                  "column": "syllabusSummary"
+                },
+                "title": {
+                  "column": "title"
+                },
+                "tuitionGHS": {
+                  "column": "tuitionGHS"
+                },
+                "tuitionUSD": {
+                  "column": "tuitionUSD"
+                }
+              },
+              "namespaceId": "public",
+              "table": "AcademyCourse"
+            }
+          },
+          "AcademyEnrollment": {
+            "fields": {
+              "amountPaid": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "certificateSerial": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cohortId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "courseId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/enum@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "typeName": "CurrencyCode"
+                  }
+                }
+              },
+              "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "enrolledAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "fullName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "phone": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "portfolioUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/enum@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "typeName": "EnrollmentStatus"
+                  }
+                }
+              },
+              "studentCode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tuitionTotal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                }
+              },
+              "userId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "cohort": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "cohortId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AcademyCohort",
+                  "namespace": "public"
+                }
+              },
+              "course": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "courseId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AcademyCourse",
+                  "namespace": "public"
+                }
+              },
+              "payments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "enrollmentId"
+                  ]
+                },
+                "to": {
+                  "model": "Payment",
+                  "namespace": "public"
+                }
+              },
+              "practicalAssessments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "enrollmentId"
+                  ]
+                },
+                "to": {
+                  "model": "PracticalAssessment",
+                  "namespace": "public"
+                }
+              },
+              "studentKitIssuances": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "enrollmentId"
+                  ]
+                },
+                "to": {
+                  "model": "StudentKitIssuance",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "amountPaid": {
+                  "column": "amountPaid"
+                },
+                "certificateSerial": {
+                  "column": "certificateSerial"
+                },
+                "cohortId": {
+                  "column": "cohortId"
+                },
+                "courseId": {
+                  "column": "courseId"
+                },
+                "currency": {
+                  "column": "currency"
+                },
+                "email": {
+                  "column": "email"
+                },
+                "enrolledAt": {
+                  "column": "enrolledAt"
+                },
+                "fullName": {
+                  "column": "fullName"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "phone": {
+                  "column": "phone"
+                },
+                "portfolioUrl": {
+                  "column": "portfolioUrl"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "studentCode": {
+                  "column": "studentCode"
+                },
+                "tuitionTotal": {
+                  "column": "tuitionTotal"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "AcademyEnrollment"
+            }
+          },
           "BillOfMaterial": {
             "fields": {
               "id": {
@@ -165,6 +831,120 @@
               },
               "namespaceId": "public",
               "table": "BillOfMaterial"
+            }
+          },
+          "ClassSchedule": {
+            "fields": {
+              "cohortId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "dayOfWeek": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "endTime": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sessionTopic": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "startTime": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "studioResourceId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "cohort": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "cohortId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AcademyCohort",
+                  "namespace": "public"
+                }
+              },
+              "studioResource": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "studioResourceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "StudioResource",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "cohortId": {
+                  "column": "cohortId"
+                },
+                "dayOfWeek": {
+                  "column": "dayOfWeek"
+                },
+                "endTime": {
+                  "column": "endTime"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "sessionTopic": {
+                  "column": "sessionTopic"
+                },
+                "startTime": {
+                  "column": "startTime"
+                },
+                "studioResourceId": {
+                  "column": "studioResourceId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ClassSchedule"
             }
           },
           "Collection": {
@@ -453,6 +1233,455 @@
               },
               "namespaceId": "public",
               "table": "FittingAppointment"
+            }
+          },
+          "InvestorInquiry": {
+            "fields": {
+              "amountRange": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "fullName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "notes": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "organization": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "phone": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tier": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "amountRange": {
+                  "column": "amountRange"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "email": {
+                  "column": "email"
+                },
+                "fullName": {
+                  "column": "fullName"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "notes": {
+                  "column": "notes"
+                },
+                "organization": {
+                  "column": "organization"
+                },
+                "phone": {
+                  "column": "phone"
+                },
+                "tier": {
+                  "column": "tier"
+                }
+              },
+              "namespaceId": "public",
+              "table": "InvestorInquiry"
+            }
+          },
+          "LoomBatch": {
+            "fields": {
+              "batchCode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "dyeType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "masterWeaver": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "originTown": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rawMaterialId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "stripsCompleted": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "stripsTarget": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "weavePattern": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "rawMaterial": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "rawMaterialId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "RawMaterial",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "batchCode": {
+                  "column": "batchCode"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "dyeType": {
+                  "column": "dyeType"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "masterWeaver": {
+                  "column": "masterWeaver"
+                },
+                "originTown": {
+                  "column": "originTown"
+                },
+                "rawMaterialId": {
+                  "column": "rawMaterialId"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "stripsCompleted": {
+                  "column": "stripsCompleted"
+                },
+                "stripsTarget": {
+                  "column": "stripsTarget"
+                },
+                "weavePattern": {
+                  "column": "weavePattern"
+                }
+              },
+              "namespaceId": "public",
+              "table": "LoomBatch"
+            }
+          },
+          "MarketingCampaign": {
+            "fields": {
+              "city": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "date": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rsvps": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "title": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "city": {
+                  "column": "city"
+                },
+                "date": {
+                  "column": "date"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "rsvps": {
+                  "column": "rsvps"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "title": {
+                  "column": "title"
+                }
+              },
+              "namespaceId": "public",
+              "table": "MarketingCampaign"
+            }
+          },
+          "MaterialLot": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "initialQuantity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "lotNumber": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "quantityRemaining": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "rawMaterialId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "receivedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "rollCode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "shrinkagePct": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 5,
+                    "scale": 2
+                  }
+                }
+              },
+              "supplierName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "rawMaterial": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "rawMaterialId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "RawMaterial",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "initialQuantity": {
+                  "column": "initialQuantity"
+                },
+                "lotNumber": {
+                  "column": "lotNumber"
+                },
+                "quantityRemaining": {
+                  "column": "quantityRemaining"
+                },
+                "rawMaterialId": {
+                  "column": "rawMaterialId"
+                },
+                "receivedAt": {
+                  "column": "receivedAt"
+                },
+                "rollCode": {
+                  "column": "rollCode"
+                },
+                "shrinkagePct": {
+                  "column": "shrinkagePct"
+                },
+                "supplierName": {
+                  "column": "supplierName"
+                }
+              },
+              "namespaceId": "public",
+              "table": "MaterialLot"
             }
           },
           "MeasurementProfile": {
@@ -920,7 +2149,7 @@
                   "namespace": "public"
                 }
               },
-              "items": {
+              "orderItems": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
@@ -947,6 +2176,22 @@
                 },
                 "to": {
                   "model": "Payment",
+                  "namespace": "public"
+                }
+              },
+              "shipment": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "orderId"
+                  ]
+                },
+                "to": {
+                  "model": "Shipment",
                   "namespace": "public"
                 }
               },
@@ -1035,6 +2280,24 @@
                   "kind": "scalar"
                 }
               },
+              "enrollmentId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "exchangeRateToGHS": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 4
+                  }
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -1050,7 +2313,7 @@
                 }
               },
               "orderId": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -1090,6 +2353,22 @@
               }
             },
             "relations": {
+              "enrollment": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "enrollmentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AcademyEnrollment",
+                  "namespace": "public"
+                }
+              },
               "measurementProfile": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -1108,7 +2387,7 @@
               },
               "order": {
                 "cardinality": "N:1",
-                "nullable": false,
+                "nullable": true,
                 "on": {
                   "localFields": [
                     "orderId"
@@ -1179,6 +2458,12 @@
                 "customSpecs": {
                   "column": "customSpecs"
                 },
+                "enrollmentId": {
+                  "column": "enrollmentId"
+                },
+                "exchangeRateToGHS": {
+                  "column": "exchangeRateToGHS"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -1228,6 +2513,24 @@
                   }
                 }
               },
+              "enrollmentId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "exchangeRateToGHS": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 4
+                  }
+                }
+              },
               "gateway": {
                 "nullable": false,
                 "type": {
@@ -1250,7 +2553,7 @@
                 }
               },
               "orderId": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -1275,9 +2578,25 @@
               }
             },
             "relations": {
+              "enrollment": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "enrollmentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AcademyEnrollment",
+                  "namespace": "public"
+                }
+              },
               "order": {
                 "cardinality": "N:1",
-                "nullable": false,
+                "nullable": true,
                 "on": {
                   "localFields": [
                     "orderId"
@@ -1300,6 +2619,12 @@
                 "currency": {
                   "column": "currency"
                 },
+                "enrollmentId": {
+                  "column": "enrollmentId"
+                },
+                "exchangeRateToGHS": {
+                  "column": "exchangeRateToGHS"
+                },
                 "gateway": {
                   "column": "gateway"
                 },
@@ -1321,6 +2646,125 @@
               },
               "namespaceId": "public",
               "table": "Payment"
+            }
+          },
+          "PracticalAssessment": {
+            "fields": {
+              "deliverableUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "enrollmentId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "gradedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "instructorNote": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "maxScore": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 5,
+                    "scale": 2
+                  }
+                }
+              },
+              "moduleTitle": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "score": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 5,
+                    "scale": 2
+                  }
+                }
+              }
+            },
+            "relations": {
+              "enrollment": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "enrollmentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AcademyEnrollment",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "deliverableUrl": {
+                  "column": "deliverableUrl"
+                },
+                "enrollmentId": {
+                  "column": "enrollmentId"
+                },
+                "gradedAt": {
+                  "column": "gradedAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "instructorNote": {
+                  "column": "instructorNote"
+                },
+                "maxScore": {
+                  "column": "maxScore"
+                },
+                "moduleTitle": {
+                  "column": "moduleTitle"
+                },
+                "score": {
+                  "column": "score"
+                }
+              },
+              "namespaceId": "public",
+              "table": "PracticalAssessment"
             }
           },
           "Product": {
@@ -1364,6 +2808,13 @@
                   "kind": "scalar"
                 }
               },
+              "constructionSpecs": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -1379,6 +2830,17 @@
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "estimatedLaborCostGHS": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
                 }
               },
               "id": {
@@ -1409,6 +2871,13 @@
                   "kind": "scalar"
                 }
               },
+              "techPackUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "title": {
                 "nullable": false,
                 "type": {
@@ -1429,7 +2898,7 @@
               }
             },
             "relations": {
-              "bomItems": {
+              "billOfMaterials": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
@@ -1460,6 +2929,21 @@
                   "namespace": "public"
                 }
               },
+              "productVariants": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "productId"
+                  ]
+                },
+                "to": {
+                  "model": "ProductVariant",
+                  "namespace": "public"
+                }
+              },
               "serializedUnits": {
                 "cardinality": "1:N",
                 "on": {
@@ -1472,21 +2956,6 @@
                 },
                 "to": {
                   "model": "SerializedUnit",
-                  "namespace": "public"
-                }
-              },
-              "variants": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "productId"
-                  ]
-                },
-                "to": {
-                  "model": "ProductVariant",
                   "namespace": "public"
                 }
               }
@@ -1505,11 +2974,17 @@
                 "collectionId": {
                   "column": "collectionId"
                 },
+                "constructionSpecs": {
+                  "column": "constructionSpecs"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
                 "description": {
                   "column": "description"
+                },
+                "estimatedLaborCostGHS": {
+                  "column": "estimatedLaborCostGHS"
                 },
                 "id": {
                   "column": "id"
@@ -1522,6 +2997,9 @@
                 },
                 "slug": {
                   "column": "slug"
+                },
+                "techPackUrl": {
+                  "column": "techPackUrl"
                 },
                 "title": {
                   "column": "title"
@@ -1731,11 +3209,40 @@
                   "kind": "scalar"
                 }
               },
+              "isLaborPaid": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "jobTicketCode": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "laborPayoutGHS": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "materialWastageQty": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 8,
+                    "scale": 2
+                  }
                 }
               },
               "orderItemId": {
@@ -1753,6 +3260,13 @@
                   "typeParams": {
                     "typeName": "ProductionStage"
                   }
+                }
+              },
+              "stageHistory": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
                 }
               },
               "tailorNotes": {
@@ -1805,6 +3319,22 @@
                   "model": "OrderItem",
                   "namespace": "public"
                 }
+              },
+              "qualityCheck": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "productionJobId"
+                  ]
+                },
+                "to": {
+                  "model": "QualityCheck",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -1821,14 +3351,26 @@
                 "id": {
                   "column": "id"
                 },
+                "isLaborPaid": {
+                  "column": "isLaborPaid"
+                },
                 "jobTicketCode": {
                   "column": "jobTicketCode"
+                },
+                "laborPayoutGHS": {
+                  "column": "laborPayoutGHS"
+                },
+                "materialWastageQty": {
+                  "column": "materialWastageQty"
                 },
                 "orderItemId": {
                   "column": "orderItemId"
                 },
                 "stage": {
                   "column": "stage"
+                },
+                "stageHistory": {
+                  "column": "stageHistory"
                 },
                 "tailorNotes": {
                   "column": "tailorNotes"
@@ -1841,8 +3383,99 @@
               "table": "ProductionJob"
             }
           },
+          "QualityCheck": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "note": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "passed": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "productionJobId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "productionJob": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "productionJobId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ProductionJob",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "note": {
+                  "column": "note"
+                },
+                "passed": {
+                  "column": "passed"
+                },
+                "productionJobId": {
+                  "column": "productionJobId"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "QualityCheck"
+            }
+          },
           "RawMaterial": {
             "fields": {
+              "_type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/enum@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "typeName": "RawMaterialType"
+                  }
+                }
+              },
               "code": {
                 "nullable": false,
                 "type": {
@@ -1915,16 +3548,6 @@
                   "kind": "scalar"
                 }
               },
-              "type": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/enum@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "typeName": "RawMaterialType"
-                  }
-                }
-              },
               "unitOfMeasure": {
                 "nullable": false,
                 "type": {
@@ -1934,7 +3557,7 @@
               }
             },
             "relations": {
-              "bomUsages": {
+              "billOfMaterials": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
@@ -1948,10 +3571,58 @@
                   "model": "BillOfMaterial",
                   "namespace": "public"
                 }
+              },
+              "loomBatches": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "rawMaterialId"
+                  ]
+                },
+                "to": {
+                  "model": "LoomBatch",
+                  "namespace": "public"
+                }
+              },
+              "materialLots": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "rawMaterialId"
+                  ]
+                },
+                "to": {
+                  "model": "MaterialLot",
+                  "namespace": "public"
+                }
+              },
+              "studentKitIssuances": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "rawMaterialId"
+                  ]
+                },
+                "to": {
+                  "model": "StudentKitIssuance",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
               "fields": {
+                "_type": {
+                  "column": "type"
+                },
                 "code": {
                   "column": "code"
                 },
@@ -1975,9 +3646,6 @@
                 },
                 "swatchImageUrl": {
                   "column": "swatchImageUrl"
-                },
-                "type": {
-                  "column": "type"
                 },
                 "unitOfMeasure": {
                   "column": "unitOfMeasure"
@@ -2047,7 +3715,7 @@
               }
             },
             "relations": {
-              "certificate": {
+              "digitalCertificate": {
                 "cardinality": "1:1",
                 "nullable": true,
                 "on": {
@@ -2125,6 +3793,481 @@
               },
               "namespaceId": "public",
               "table": "SerializedUnit"
+            }
+          },
+          "Shipment": {
+            "fields": {
+              "carrier": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "dispatched": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "orderId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "waybill": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "order": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "orderId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Order",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "carrier": {
+                  "column": "carrier"
+                },
+                "dispatched": {
+                  "column": "dispatched"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "orderId": {
+                  "column": "orderId"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "waybill": {
+                  "column": "waybill"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Shipment"
+            }
+          },
+          "StaffProfile": {
+            "fields": {
+              "department": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "fullName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "salaryGHS": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "shift": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "staffCode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "department": {
+                  "column": "department"
+                },
+                "email": {
+                  "column": "email"
+                },
+                "fullName": {
+                  "column": "fullName"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "salaryGHS": {
+                  "column": "salaryGHS"
+                },
+                "shift": {
+                  "column": "shift"
+                },
+                "staffCode": {
+                  "column": "staffCode"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "StaffProfile"
+            }
+          },
+          "StudentKitIssuance": {
+            "fields": {
+              "enrollmentId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "issuedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "issuedBy": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "itemLabel": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "notes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "quantity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 8,
+                    "scale": 2
+                  }
+                }
+              },
+              "rawMaterialId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "enrollment": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "enrollmentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AcademyEnrollment",
+                  "namespace": "public"
+                }
+              },
+              "rawMaterial": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "rawMaterialId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "RawMaterial",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "enrollmentId": {
+                  "column": "enrollmentId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "issuedAt": {
+                  "column": "issuedAt"
+                },
+                "issuedBy": {
+                  "column": "issuedBy"
+                },
+                "itemLabel": {
+                  "column": "itemLabel"
+                },
+                "notes": {
+                  "column": "notes"
+                },
+                "quantity": {
+                  "column": "quantity"
+                },
+                "rawMaterialId": {
+                  "column": "rawMaterialId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "StudentKitIssuance"
+            }
+          },
+          "StudioResource": {
+            "fields": {
+              "code": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "locationRoom": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "resourceType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "classSchedules": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "studioResourceId"
+                  ]
+                },
+                "to": {
+                  "model": "ClassSchedule",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "code": {
+                  "column": "code"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "locationRoom": {
+                  "column": "locationRoom"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "resourceType": {
+                  "column": "resourceType"
+                },
+                "status": {
+                  "column": "status"
+                }
+              },
+              "namespaceId": "public",
+              "table": "StudioResource"
+            }
+          },
+          "SystemMetric": {
+            "fields": {
+              "intValue": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "key": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "intValue": {
+                  "column": "intValue"
+                },
+                "key": {
+                  "column": "key"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "SystemMetric"
             }
           },
           "User": {
@@ -2220,37 +4363,37 @@
               }
             },
             "relations": {
-              "assignedJobs": {
+              "academyEnrollments": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
                   ],
                   "targetFields": [
-                    "assignedTailorId"
+                    "userId"
                   ]
                 },
                 "to": {
-                  "model": "ProductionJob",
+                  "model": "AcademyEnrollment",
                   "namespace": "public"
                 }
               },
-              "assistedOrders": {
+              "digitalCertificates": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
                   ],
                   "targetFields": [
-                    "stylistId"
+                    "ownerId"
                   ]
                 },
                 "to": {
-                  "model": "Order",
+                  "model": "DigitalCertificate",
                   "namespace": "public"
                 }
               },
-              "fittingBookings": {
+              "fittingAppointments": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
@@ -2295,18 +4438,49 @@
                   "namespace": "public"
                 }
               },
-              "ownedCertificates": {
+              "ordersOrder": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
                   ],
                   "targetFields": [
-                    "ownerId"
+                    "stylistId"
                   ]
                 },
                 "to": {
-                  "model": "DigitalCertificate",
+                  "model": "Order",
+                  "namespace": "public"
+                }
+              },
+              "productionJobs": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "assignedTailorId"
+                  ]
+                },
+                "to": {
+                  "model": "ProductionJob",
+                  "namespace": "public"
+                }
+              },
+              "staffProfile": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "StaffProfile",
                   "namespace": "public"
                 }
               },
@@ -2365,6 +4539,148 @@
               },
               "namespaceId": "public",
               "table": "User"
+            }
+          },
+          "VendorListing": {
+            "fields": {
+              "approved": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "category": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamp-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "description": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "location": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "ownerName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "phone": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "priceGHS": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "priceUSD": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "productTitle": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "shopName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "approved": {
+                  "column": "approved"
+                },
+                "category": {
+                  "column": "category"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "location": {
+                  "column": "location"
+                },
+                "ownerName": {
+                  "column": "ownerName"
+                },
+                "phone": {
+                  "column": "phone"
+                },
+                "priceGHS": {
+                  "column": "priceGHS"
+                },
+                "priceUSD": {
+                  "column": "priceUSD"
+                },
+                "productTitle": {
+                  "column": "productTitle"
+                },
+                "shopName": {
+                  "column": "shopName"
+                }
+              },
+              "namespaceId": "public",
+              "table": "VendorListing"
             }
           },
           "WholesaleAccount": {
@@ -2512,6 +4828,15 @@
       "public": {
         "entries": {
           "native_enum": {
+            "CourseLevel": {
+              "kind": "postgres-enum",
+              "members": [
+                "BEGINNER",
+                "INTERMEDIATE",
+                "MASTERCLASS"
+              ],
+              "typeName": "CourseLevel"
+            },
             "CurrencyCode": {
               "kind": "postgres-enum",
               "members": [
@@ -2521,6 +4846,17 @@
                 "EUR"
               ],
               "typeName": "CurrencyCode"
+            },
+            "EnrollmentStatus": {
+              "kind": "postgres-enum",
+              "members": [
+                "APPLIED",
+                "PARTIAL_TUITION",
+                "PAID_IN_FULL",
+                "GRADUATED",
+                "DROPPED"
+              ],
+              "typeName": "EnrollmentStatus"
             },
             "OrderChannel": {
               "kind": "postgres-enum",
@@ -2588,12 +4924,445 @@
                 "SHOWROOM_STYLIST",
                 "MASTER_TAILOR",
                 "INVENTORY_MANAGER",
-                "SUPER_ADMIN"
+                "SUPER_ADMIN",
+                "ACADEMY_DEAN",
+                "INSTRUCTOR",
+                "STUDENT",
+                "FINANCE_OFFICER",
+                "QA_LEAD",
+                "LOGISTICS_COORDINATOR",
+                "CONCIERGE_LEAD",
+                "HR_MANAGER",
+                "MARKETING_MANAGER"
               ],
               "typeName": "UserRole"
             }
           },
           "table": {
+            "AcademyCohort": {
+              "columns": {
+                "courseId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "endDate": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "instructorName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "maxCapacity": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 15
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "startDate": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "OPEN"
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "AcademyCohort_courseId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "courseId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AcademyCohort"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AcademyCourse"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "AcademyCohort_pkey"
+              },
+              "uniques": []
+            },
+            "AcademyCourse": {
+              "columns": {
+                "code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "durationWeeks": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 8
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "instructorName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "Ex-ACD Senior Faculty"
+                  },
+                  "nullable": false
+                },
+                "isActive": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "level": {
+                  "codecId": "pg/enum@1",
+                  "dataType": "pg/enum",
+                  "default": {
+                    "kind": "literal",
+                    "value": "BEGINNER"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "typeName": "CourseLevel"
+                  },
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "CourseLevel",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "nextCohortDate": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "2027-02-01"
+                  },
+                  "nullable": false
+                },
+                "seatsTotal": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 15
+                  },
+                  "nullable": false
+                },
+                "syllabusSummary": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "title": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tuitionGHS": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "tuitionUSD": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "code"
+                  ],
+                  "name": "AcademyCourse_code_key",
+                  "unique": true
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "AcademyCourse_pkey"
+              },
+              "uniques": []
+            },
+            "AcademyEnrollment": {
+              "columns": {
+                "amountPaid": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
+                "certificateSerial": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "cohortId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "courseId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "currency": {
+                  "codecId": "pg/enum@1",
+                  "dataType": "pg/enum",
+                  "default": {
+                    "kind": "literal",
+                    "value": "GHS"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "typeName": "CurrencyCode"
+                  },
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "CurrencyCode",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "enrolledAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "fullName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "phone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "portfolioUrl": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "status": {
+                  "codecId": "pg/enum@1",
+                  "dataType": "pg/enum",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PARTIAL_TUITION"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "typeName": "EnrollmentStatus"
+                  },
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "EnrollmentStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "studentCode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "tuitionTotal": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 12,
+                    "scale": 2
+                  }
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "AcademyEnrollment_cohortId_fkey",
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "cohortId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AcademyEnrollment"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AcademyCohort"
+                  }
+                },
+                {
+                  "name": "AcademyEnrollment_courseId_fkey",
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "courseId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AcademyEnrollment"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AcademyCourse"
+                  }
+                },
+                {
+                  "name": "AcademyEnrollment_userId_fkey",
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AcademyEnrollment"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "studentCode"
+                  ],
+                  "name": "AcademyEnrollment_studentCode_key",
+                  "unique": true
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "AcademyEnrollment_pkey"
+              },
+              "uniques": []
+            },
             "BillOfMaterial": {
               "columns": {
                 "id": {
@@ -2632,6 +5401,7 @@
               },
               "foreignKeys": [
                 {
+                  "name": "BillOfMaterial_productId_fkey",
                   "onDelete": "cascade",
                   "onUpdate": "cascade",
                   "source": {
@@ -2650,6 +5420,7 @@
                   }
                 },
                 {
+                  "name": "BillOfMaterial_rawMaterialId_fkey",
                   "onDelete": "restrict",
                   "onUpdate": "cascade",
                   "source": {
@@ -2672,7 +5443,95 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "BillOfMaterial_pkey"
+              },
+              "uniques": []
+            },
+            "ClassSchedule": {
+              "columns": {
+                "cohortId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "dayOfWeek": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "endTime": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "sessionTopic": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "startTime": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "studioResourceId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "ClassSchedule_cohortId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "cohortId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ClassSchedule"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AcademyCohort"
+                  }
+                },
+                {
+                  "name": "ClassSchedule_studioResourceId_fkey",
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "studioResourceId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ClassSchedule"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "StudioResource"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "ClassSchedule_pkey"
               },
               "uniques": []
             },
@@ -2733,7 +5592,8 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "Collection_pkey"
               },
               "uniques": []
             },
@@ -2779,27 +5639,7 @@
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "DigitalCertificate_serializedUnitId_key"
-                  },
-                  "onDelete": "restrict",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "serializedUnitId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "DigitalCertificate"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "SerializedUnit"
-                  }
-                },
-                {
+                  "name": "DigitalCertificate_ownerId_fkey",
                   "onDelete": "restrict",
                   "onUpdate": "cascade",
                   "source": {
@@ -2816,6 +5656,28 @@
                     "namespaceId": "public",
                     "tableName": "User"
                   }
+                },
+                {
+                  "index": {
+                    "name": "DigitalCertificate_serializedUnitId_key"
+                  },
+                  "name": "DigitalCertificate_serializedUnitId_fkey",
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "serializedUnitId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DigitalCertificate"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SerializedUnit"
+                  }
                 }
               ],
               "indexes": [
@@ -2830,7 +5692,8 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "DigitalCertificate_pkey"
               },
               "uniques": []
             },
@@ -2876,6 +5739,7 @@
               },
               "foreignKeys": [
                 {
+                  "name": "FittingAppointment_customerId_fkey",
                   "onDelete": "restrict",
                   "onUpdate": "cascade",
                   "source": {
@@ -2898,7 +5762,356 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "FittingAppointment_pkey"
+              },
+              "uniques": []
+            },
+            "InvestorInquiry": {
+              "columns": {
+                "amountRange": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "fullName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "notes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "organization": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "phone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "tier": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "InvestorInquiry_pkey"
+              },
+              "uniques": []
+            },
+            "LoomBatch": {
+              "columns": {
+                "batchCode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "dyeType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "masterWeaver": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "originTown": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "rawMaterialId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "WEAVING"
+                  },
+                  "nullable": false
+                },
+                "stripsCompleted": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "stripsTarget": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 24
+                  },
+                  "nullable": false
+                },
+                "weavePattern": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "LoomBatch_rawMaterialId_fkey",
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "rawMaterialId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "LoomBatch"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "RawMaterial"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "batchCode"
+                  ],
+                  "name": "LoomBatch_batchCode_key",
+                  "unique": true
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "LoomBatch_pkey"
+              },
+              "uniques": []
+            },
+            "MarketingCampaign": {
+              "columns": {
+                "city": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "date": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "rsvps": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "LIVE"
+                  },
+                  "nullable": false
+                },
+                "title": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "MarketingCampaign_pkey"
+              },
+              "uniques": []
+            },
+            "MaterialLot": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "initialQuantity": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "lotNumber": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "quantityRemaining": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "rawMaterialId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "receivedAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "rollCode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "shrinkagePct": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 5,
+                    "scale": 2
+                  }
+                },
+                "supplierName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "MaterialLot_rawMaterialId_fkey",
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "rawMaterialId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "MaterialLot"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "RawMaterial"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "rollCode"
+                  ],
+                  "name": "MaterialLot_rollCode_key",
+                  "unique": true
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "MaterialLot_pkey"
               },
               "uniques": []
             },
@@ -3079,6 +6292,7 @@
               },
               "foreignKeys": [
                 {
+                  "name": "MeasurementProfile_userId_fkey",
                   "onDelete": "cascade",
                   "onUpdate": "cascade",
                   "source": {
@@ -3101,7 +6315,8 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "MeasurementProfile_pkey"
               },
               "uniques": []
             },
@@ -3249,6 +6464,7 @@
               },
               "foreignKeys": [
                 {
+                  "name": "Order_customerId_fkey",
                   "onDelete": "restrict",
                   "onUpdate": "cascade",
                   "source": {
@@ -3267,6 +6483,7 @@
                   }
                 },
                 {
+                  "name": "Order_stylistId_fkey",
                   "onDelete": "setNull",
                   "onUpdate": "cascade",
                   "source": {
@@ -3297,7 +6514,8 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "Order_pkey"
               },
               "uniques": []
             },
@@ -3322,6 +6540,24 @@
                   "dataType": "pg/jsonb",
                   "nullable": true
                 },
+                "enrollmentId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "exchangeRateToGHS": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "1.0000"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 4
+                  }
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -3335,7 +6571,7 @@
                 "orderId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "quantity": {
                   "codecId": "pg/int4@1",
@@ -3368,45 +6604,7 @@
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "OrderItem_serializedUnitId_key"
-                  },
-                  "onDelete": "setNull",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "serializedUnitId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "OrderItem"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "SerializedUnit"
-                  }
-                },
-                {
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "orderId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "OrderItem"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Order"
-                  }
-                },
-                {
+                  "name": "OrderItem_measurementProfileId_fkey",
                   "onDelete": "setNull",
                   "onUpdate": "cascade",
                   "source": {
@@ -3425,6 +6623,48 @@
                   }
                 },
                 {
+                  "name": "OrderItem_orderId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "orderId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "OrderItem"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Order"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "OrderItem_serializedUnitId_key"
+                  },
+                  "name": "OrderItem_serializedUnitId_fkey",
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "serializedUnitId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "OrderItem"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "SerializedUnit"
+                  }
+                },
+                {
+                  "name": "OrderItem_variantId_fkey",
                   "onDelete": "setNull",
                   "onUpdate": "cascade",
                   "source": {
@@ -3441,6 +6681,25 @@
                     "namespaceId": "public",
                     "tableName": "ProductVariant"
                   }
+                },
+                {
+                  "name": "Payment_enrollmentId_fkey",
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "enrollmentId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "OrderItem"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AcademyEnrollment"
+                  }
                 }
               ],
               "indexes": [
@@ -3455,7 +6714,8 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "OrderItem_pkey"
               },
               "uniques": []
             },
@@ -3484,6 +6744,24 @@
                     "plane": "storage"
                   }
                 },
+                "enrollmentId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "exchangeRateToGHS": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "1.0000"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 4
+                  }
+                },
                 "gateway": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -3506,7 +6784,7 @@
                 "orderId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "paidAt": {
                   "codecId": "pg/timestamp-date@1",
@@ -3528,6 +6806,26 @@
               },
               "foreignKeys": [
                 {
+                  "name": "Payment_enrollmentId_fkey",
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "enrollmentId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Payment"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AcademyEnrollment"
+                  }
+                },
+                {
+                  "name": "Payment_orderId_fkey",
                   "onDelete": "restrict",
                   "onUpdate": "cascade",
                   "source": {
@@ -3558,7 +6856,100 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "Payment_pkey"
+              },
+              "uniques": []
+            },
+            "PracticalAssessment": {
+              "columns": {
+                "deliverableUrl": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "enrollmentId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "gradedAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "instructorNote": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "maxScore": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "100.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 5,
+                    "scale": 2
+                  }
+                },
+                "moduleTitle": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "score": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 5,
+                    "scale": 2
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "PracticalAssessment_enrollmentId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "enrollmentId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "PracticalAssessment"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AcademyEnrollment"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "PracticalAssessment_pkey"
               },
               "uniques": []
             },
@@ -3601,6 +6992,11 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "constructionSpecs": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamp-date@1",
                   "dataType": "pg/timestamp",
@@ -3617,6 +7013,19 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "estimatedLaborCostGHS": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
                 },
                 "id": {
                   "codecId": "pg/text@1",
@@ -3646,6 +7055,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "techPackUrl": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "title": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -3663,6 +7077,7 @@
               },
               "foreignKeys": [
                 {
+                  "name": "Product_collectionId_fkey",
                   "onDelete": "setNull",
                   "onUpdate": "cascade",
                   "source": {
@@ -3693,7 +7108,8 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "Product_pkey"
               },
               "uniques": []
             },
@@ -3773,6 +7189,7 @@
               },
               "foreignKeys": [
                 {
+                  "name": "ProductVariant_productId_fkey",
                   "onDelete": "cascade",
                   "onUpdate": "cascade",
                   "source": {
@@ -3803,7 +7220,8 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "ProductVariant_pkey"
               },
               "uniques": []
             },
@@ -3835,10 +7253,45 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "isLaborPaid": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
                 "jobTicketCode": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "laborPayoutGHS": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "materialWastageQty": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0.00"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 8,
+                    "scale": 2
+                  }
                 },
                 "orderItemId": {
                   "codecId": "pg/text@1",
@@ -3863,6 +7316,11 @@
                     "plane": "storage"
                   }
                 },
+                "stageHistory": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                },
                 "tailorNotes": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -3879,27 +7337,7 @@
               },
               "foreignKeys": [
                 {
-                  "index": {
-                    "name": "ProductionJob_orderItemId_key"
-                  },
-                  "onDelete": "restrict",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "orderItemId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "ProductionJob"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "OrderItem"
-                  }
-                },
-                {
+                  "name": "ProductionJob_assignedTailorId_fkey",
                   "onDelete": "setNull",
                   "onUpdate": "cascade",
                   "source": {
@@ -3915,6 +7353,28 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ProductionJob_orderItemId_key"
+                  },
+                  "name": "ProductionJob_orderItemId_fkey",
+                  "onDelete": "restrict",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "orderItemId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProductionJob"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "OrderItem"
                   }
                 }
               ],
@@ -3937,7 +7397,88 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "ProductionJob_pkey"
+              },
+              "uniques": []
+            },
+            "QualityCheck": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "note": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "passed": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "productionJobId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "QualityCheck_productionJobId_key"
+                  },
+                  "name": "QualityCheck_productionJobId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "productionJobId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "QualityCheck"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ProductionJob"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "productionJobId"
+                  ],
+                  "name": "QualityCheck_productionJobId_key",
+                  "unique": true
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "QualityCheck_pkey"
               },
               "uniques": []
             },
@@ -4036,7 +7577,8 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "RawMaterial_pkey"
               },
               "uniques": []
             },
@@ -4089,6 +7631,7 @@
               },
               "foreignKeys": [
                 {
+                  "name": "SerializedUnit_productId_fkey",
                   "onDelete": "restrict",
                   "onUpdate": "cascade",
                   "source": {
@@ -4119,7 +7662,386 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "SerializedUnit_pkey"
+              },
+              "uniques": []
+            },
+            "Shipment": {
+              "columns": {
+                "carrier": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "dispatched": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "orderId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "waybill": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Shipment_orderId_key"
+                  },
+                  "name": "Shipment_orderId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "orderId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Shipment"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Order"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "orderId"
+                  ],
+                  "name": "Shipment_orderId_key",
+                  "unique": true
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "Shipment_pkey"
+              },
+              "uniques": []
+            },
+            "StaffProfile": {
+              "columns": {
+                "department": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "fullName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "salaryGHS": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "shift": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "staffCode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "ON_DUTY"
+                  },
+                  "nullable": false
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "StaffProfile_userId_key"
+                  },
+                  "name": "StaffProfile_userId_fkey",
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "StaffProfile"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "staffCode"
+                  ],
+                  "name": "StaffProfile_staffCode_key",
+                  "unique": true
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "StaffProfile_userId_key",
+                  "unique": true
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "StaffProfile_pkey"
+              },
+              "uniques": []
+            },
+            "StudentKitIssuance": {
+              "columns": {
+                "enrollmentId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "issuedAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "issuedBy": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "itemLabel": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "notes": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "quantity": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 8,
+                    "scale": 2
+                  }
+                },
+                "rawMaterialId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "name": "StudentKitIssuance_enrollmentId_fkey",
+                  "onDelete": "cascade",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "enrollmentId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "StudentKitIssuance"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AcademyEnrollment"
+                  }
+                },
+                {
+                  "name": "StudentKitIssuance_rawMaterialId_fkey",
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "rawMaterialId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "StudentKitIssuance"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "RawMaterial"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "StudentKitIssuance_pkey"
+              },
+              "uniques": []
+            },
+            "StudioResource": {
+              "columns": {
+                "code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "locationRoom": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "resourceType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "AVAILABLE"
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "code"
+                  ],
+                  "name": "StudioResource_code_key",
+                  "unique": true
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "StudioResource_pkey"
+              },
+              "uniques": []
+            },
+            "SystemMetric": {
+              "columns": {
+                "intValue": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "key": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "key"
+                ],
+                "name": "SystemMetric_pkey"
               },
               "uniques": []
             },
@@ -4245,7 +8167,108 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "User_pkey"
+              },
+              "uniques": []
+            },
+            "VendorListing": {
+              "columns": {
+                "approved": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "category": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamp-date@1",
+                  "dataType": "pg/timestamp",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "location": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "ownerName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "phone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "priceGHS": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "priceUSD": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 10,
+                    "scale": 2
+                  }
+                },
+                "productTitle": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "shopName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ],
+                "name": "VendorListing_pkey"
               },
               "uniques": []
             },
@@ -4327,6 +8350,7 @@
                   "index": {
                     "name": "WholesaleAccount_userId_key"
                   },
+                  "name": "WholesaleAccount_userId_fkey",
                   "onDelete": "restrict",
                   "onUpdate": "cascade",
                   "source": {
@@ -4357,12 +8381,21 @@
               "primaryKey": {
                 "columns": [
                   "id"
-                ]
+                ],
+                "name": "WholesaleAccount_pkey"
               },
               "uniques": []
             }
           },
           "valueSet": {
+            "CourseLevel": {
+              "kind": "valueSet",
+              "values": [
+                "BEGINNER",
+                "INTERMEDIATE",
+                "MASTERCLASS"
+              ]
+            },
             "CurrencyCode": {
               "kind": "valueSet",
               "values": [
@@ -4370,6 +8403,16 @@
                 "USD",
                 "GBP",
                 "EUR"
+              ]
+            },
+            "EnrollmentStatus": {
+              "kind": "valueSet",
+              "values": [
+                "APPLIED",
+                "PARTIAL_TUITION",
+                "PAID_IN_FULL",
+                "GRADUATED",
+                "DROPPED"
               ]
             },
             "OrderChannel": {
@@ -4433,7 +8476,16 @@
                 "SHOWROOM_STYLIST",
                 "MASTER_TAILOR",
                 "INVENTORY_MANAGER",
-                "SUPER_ADMIN"
+                "SUPER_ADMIN",
+                "ACADEMY_DEAN",
+                "INSTRUCTOR",
+                "STUDENT",
+                "FINANCE_OFFICER",
+                "QA_LEAD",
+                "LOGISTICS_COORDINATOR",
+                "CONCIERGE_LEAD",
+                "HR_MANAGER",
+                "MARKETING_MANAGER"
               ]
             }
           }
@@ -4442,333 +8494,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "798a135c9e42863f5b24e39ad87eb4ed81671d30495d3961bb4e1141f432ad41"
-  },
-  "execution": {
-    "executionHash": "ab27a0826af923384f438528304b06b0eab7988503d659bc3e5a0bac008c3d1a",
-    "mutations": {
-      "defaults": [
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "BillOfMaterial",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "Collection",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "DigitalCertificate",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "DigitalCertificate",
-            "field": "issuedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "FittingAppointment",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "MeasurementProfile",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "MeasurementProfile",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Order",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "Order",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Order",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "OrderItem",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "Payment",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Payment",
-            "field": "paidAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "Product",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "Product",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "ProductVariant",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "ProductionJob",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "ProductionJob",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "RawMaterial",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "SerializedUnit",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "User",
-            "field": "createdAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "User",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "User",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "WholesaleAccount",
-            "field": "id",
-            "namespace": "public"
-          }
-        }
-      ]
-    }
+    "storageHash": "4aa041c57fa40850cad9d85f922a041c52e566c46e94c5708a17f6caa72ab6f3"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

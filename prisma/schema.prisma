@@ -3,9 +3,9 @@ capabilities {
   +postgres18
   +postgresDriver
 }
+
 // use prisma-8
 // Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
-
 namespace public {
   model Collection {
     id           String                        @id(map: "Collection_pkey")
@@ -20,38 +20,44 @@ namespace public {
   }
 
   model Product {
-    id                String                            @id(map: "Product_pkey")
-    archetype         pg.enum(ProductArchetype)
-    basePriceGHS      Decimal(precision: 10, scale: 2)
-    basePriceUSD      Decimal(precision: 10, scale: 2)
-    collectionId      String?
-    createdAt         DateTime(storage: timestamp)      @default(now())
-    description       String
-    isActive          Boolean                           @default(true)
-    moqWholesale      Int                               @default(1)
-    slug              String
-    title             String
-    wholesalePriceUSD Decimal(precision: 10, scale: 2)?
-    billOfMaterials   BillOfMaterial[]
-    productVariants   ProductVariant[]
-    serializedUnits   SerializedUnit[]
-    collection        Collection?                       @relation(fields: [collectionId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "Product_collectionId_fkey", index: false)
+    id                    String                            @id(map: "Product_pkey")
+    archetype             pg.enum(ProductArchetype)
+    basePriceGHS          Decimal(precision: 10, scale: 2)
+    basePriceUSD          Decimal(precision: 10, scale: 2)
+    collectionId          String?
+    createdAt             DateTime(storage: timestamp)      @default(now())
+    description           String
+    constructionSpecs     Json(storage: jsonb)?
+    estimatedLaborCostGHS Decimal(precision: 10, scale: 2)  @default(0)
+    techPackUrl           String?
+    isActive              Boolean                           @default(true)
+    moqWholesale          Int                               @default(1)
+    slug                  String
+    title                 String
+    wholesalePriceUSD     Decimal(precision: 10, scale: 2)?
+    billOfMaterials       BillOfMaterial[]
+    productVariants       ProductVariant[]
+    serializedUnits       SerializedUnit[]
+    collection            Collection?                       @relation(fields: [collectionId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "Product_collectionId_fkey", index: false)
 
     @@index([slug], map: "Product_slug_key", unique: true)
   }
 
   model RawMaterial {
-    id               String                           @id(map: "RawMaterial_pkey")
-    code             String
-    costPerUnitGHS   Decimal(precision: 10, scale: 2)
-    name             String
-    quantityOnHand   Decimal(precision: 10, scale: 2)
-    quantityReserved Decimal(precision: 10, scale: 2) @default(0)
-    reorderLevel     Decimal(precision: 10, scale: 2)
-    swatchImageUrl   String?
-    _type            pg.enum(RawMaterialType)         @map("type")
-    unitOfMeasure    String
-    billOfMaterials  BillOfMaterial[]
+    id                  String                           @id(map: "RawMaterial_pkey")
+    code                String
+    costPerUnitGHS      Decimal(precision: 10, scale: 2)
+    name                String
+    quantityOnHand      Decimal(precision: 10, scale: 2)
+    quantityReserved    Decimal(precision: 10, scale: 2) @default(0)
+    reorderLevel        Decimal(precision: 10, scale: 2)
+    swatchImageUrl      String?
+    _type               pg.enum(RawMaterialType)         @map("type")
+    unitOfMeasure       String
+    loomBatches         LoomBatch[]
+    materialLots        MaterialLot[]
+    studentKitIssuances StudentKitIssuance[]
+    billOfMaterials     BillOfMaterial[]
 
     @@index([code], map: "RawMaterial_code_key", unique: true)
   }
@@ -98,6 +104,8 @@ namespace public {
     fittingAppointments FittingAppointment[]
     measurementProfiles MeasurementProfile[]
     productionJobs      ProductionJob[]
+    academyEnrollments  AcademyEnrollment[]
+    staffProfile        StaffProfile?
     wholesaleAccount    WholesaleAccount?
     orders              Order[]                      @relation(name: "Order_customerId_fkey")
     ordersOrder         Order[]                      @relation(name: "Order_stylistId_fkey")
@@ -172,6 +180,7 @@ namespace public {
     updatedAt       DateTime(storage: timestamp)
     orderItems      OrderItem[]
     payments        Payment[]
+    shipment        Shipment?
     customer        User                             @relation(name: "Order_customerId_fkey", fields: [customerId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "Order_customerId_fkey", index: false)
     stylist         User?                            @relation(name: "Order_stylistId_fkey", fields: [stylistId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "Order_stylistId_fkey", index: false)
 
@@ -201,14 +210,17 @@ namespace public {
     archetype            pg.enum(ProductArchetype)
     customSpecs          Json(storage: jsonb)?
     measurementProfileId String?
-    orderId              String
+    orderId              String?
+    enrollmentId         String?
+    exchangeRateToGHS    Decimal(precision: 10, scale: 4) @default(1)
     quantity             Int                              @default(1)
     serializedUnitId     String?
     unitPrice            Decimal(precision: 10, scale: 2)
     variantId            String?
     productionJob        ProductionJob?
     measurementProfile   MeasurementProfile?              @relation(fields: [measurementProfileId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "OrderItem_measurementProfileId_fkey", index: false)
-    order                Order                            @relation(fields: [orderId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "OrderItem_orderId_fkey", index: false)
+    enrollment           AcademyEnrollment?               @relation(fields: [enrollmentId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "Payment_enrollmentId_fkey", index: false)
+    order                Order?                           @relation(fields: [orderId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "OrderItem_orderId_fkey", index: false)
     serializedUnit       SerializedUnit?                  @relation(fields: [serializedUnitId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "OrderItem_serializedUnitId_fkey")
     variant              ProductVariant?                  @relation(fields: [variantId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "OrderItem_variantId_fkey", index: false)
 
@@ -216,31 +228,39 @@ namespace public {
   }
 
   model Payment {
-    id        String                           @id(map: "Payment_pkey")
-    amount    Decimal(precision: 12, scale: 2)
-    currency  pg.enum(CurrencyCode)
-    gateway   String
-    isDeposit Boolean                          @default(false)
-    orderId   String
-    paidAt    DateTime(storage: timestamp)     @default(now())
-    reference String
-    order     Order                            @relation(fields: [orderId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "Payment_orderId_fkey", index: false)
+    id                String                           @id(map: "Payment_pkey")
+    amount            Decimal(precision: 12, scale: 2)
+    currency          pg.enum(CurrencyCode)
+    gateway           String
+    isDeposit         Boolean                          @default(false)
+    orderId           String?
+    enrollmentId      String?
+    exchangeRateToGHS Decimal(precision: 10, scale: 4) @default(1)
+    paidAt            DateTime(storage: timestamp)     @default(now())
+    reference         String
+    enrollment        AcademyEnrollment?               @relation(fields: [enrollmentId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "Payment_enrollmentId_fkey", index: false)
+    order             Order?                           @relation(fields: [orderId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "Payment_orderId_fkey", index: false)
 
     @@index([reference], map: "Payment_reference_key", unique: true)
   }
 
   model ProductionJob {
-    id               String                        @id(map: "ProductionJob_pkey")
-    assignedTailorId String?
-    completedAt      DateTime(storage: timestamp)?
-    dueDate          DateTime(storage: timestamp)
-    jobTicketCode    String
-    orderItemId      String
-    stage            pg.enum(ProductionStage)      @default("CONSULTATION")
-    tailorNotes      String?
-    updatedAt        DateTime(storage: timestamp)
-    assignedTailor   User?                         @relation(fields: [assignedTailorId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "ProductionJob_assignedTailorId_fkey", index: false)
-    orderItem        OrderItem                     @relation(fields: [orderItemId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "ProductionJob_orderItemId_fkey")
+    id                 String                           @id(map: "ProductionJob_pkey")
+    assignedTailorId   String?
+    completedAt        DateTime(storage: timestamp)?
+    dueDate            DateTime(storage: timestamp)
+    jobTicketCode      String
+    isLaborPaid        Boolean                          @default(false)
+    laborPayoutGHS     Decimal(precision: 10, scale: 2) @default(0)
+    materialWastageQty Decimal(precision: 8, scale: 2)  @default(0)
+    stageHistory       Json(storage: jsonb)?
+    orderItemId        String
+    stage              pg.enum(ProductionStage)         @default("CONSULTATION")
+    tailorNotes        String?
+    updatedAt          DateTime(storage: timestamp)
+    assignedTailor     User?                            @relation(fields: [assignedTailorId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "ProductionJob_assignedTailorId_fkey", index: false)
+    orderItem          OrderItem                        @relation(fields: [orderItemId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "ProductionJob_orderItemId_fkey")
+    qualityCheck       QualityCheck?
 
     @@index([jobTicketCode], map: "ProductionJob_jobTicketCode_key", unique: true)
     @@index([orderItemId], map: "ProductionJob_orderItemId_key", unique: true)
@@ -319,6 +339,250 @@ namespace public {
     MASTER_TAILOR = "MASTER_TAILOR"
     INVENTORY_MANAGER = "INVENTORY_MANAGER"
     SUPER_ADMIN = "SUPER_ADMIN"
+    ACADEMY_DEAN = "ACADEMY_DEAN"
+    INSTRUCTOR = "INSTRUCTOR"
+    STUDENT = "STUDENT"
+    FINANCE_OFFICER = "FINANCE_OFFICER"
+    QA_LEAD = "QA_LEAD"
+    LOGISTICS_COORDINATOR = "LOGISTICS_COORDINATOR"
+    CONCIERGE_LEAD = "CONCIERGE_LEAD"
+    HR_MANAGER = "HR_MANAGER"
+    MARKETING_MANAGER = "MARKETING_MANAGER"
+  }
+
+  model MaterialLot {
+    id                String                           @id(map: "MaterialLot_pkey")
+    initialQuantity   Decimal(precision: 10, scale: 2)
+    lotNumber         String
+    quantityRemaining Decimal(precision: 10, scale: 2)
+    rawMaterialId     String
+    receivedAt        DateTime(storage: timestamp)     @default(now())
+    rollCode          String
+    shrinkagePct      Decimal(precision: 5, scale: 2)  @default(0)
+    supplierName      String?
+    rawMaterial       RawMaterial                      @relation(fields: [rawMaterialId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "MaterialLot_rawMaterialId_fkey", index: false)
+
+    @@index([rollCode], map: "MaterialLot_rollCode_key", unique: true)
+  }
+
+  model AcademyCourse {
+    id              String                           @id(map: "AcademyCourse_pkey")
+    code            String
+    createdAt       DateTime(storage: timestamp)     @default(now())
+    durationWeeks   Int                              @default(8)
+    instructorName  String                           @default("Ex-ACD Senior Faculty")
+    isActive        Boolean                          @default(true)
+    level           pg.enum(CourseLevel)             @default("BEGINNER")
+    nextCohortDate  String                           @default("2027-02-01")
+    seatsTotal      Int                              @default(15)
+    syllabusSummary String
+    title           String
+    tuitionGHS      Decimal(precision: 10, scale: 2)
+    tuitionUSD      Decimal(precision: 10, scale: 2)
+    cohorts         AcademyCohort[]
+    enrollments     AcademyEnrollment[]
+
+    @@index([code], map: "AcademyCourse_code_key", unique: true)
+  }
+
+  model AcademyCohort {
+    id             String                       @id(map: "AcademyCohort_pkey")
+    courseId       String
+    endDate        DateTime(storage: timestamp)
+    instructorName String
+    maxCapacity    Int                          @default(15)
+    name           String
+    startDate      DateTime(storage: timestamp)
+    status         String                       @default("OPEN")
+    classSchedules ClassSchedule[]
+    course         AcademyCourse                @relation(fields: [courseId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "AcademyCohort_courseId_fkey", index: false)
+    enrollments    AcademyEnrollment[]
+  }
+
+  model AcademyEnrollment {
+    id                   String                           @id(map: "AcademyEnrollment_pkey")
+    amountPaid           Decimal(precision: 12, scale: 2) @default(0)
+    certificateSerial    String?
+    cohortId             String?
+    courseId             String
+    currency             pg.enum(CurrencyCode)            @default("GHS")
+    email                String
+    enrolledAt           DateTime(storage: timestamp)     @default(now())
+    fullName             String
+    phone                String                           @default("")
+    portfolioUrl         String?
+    status               pg.enum(EnrollmentStatus)        @default("PARTIAL_TUITION")
+    studentCode          String
+    tuitionTotal         Decimal(precision: 12, scale: 2)
+    userId               String?
+    cohort               AcademyCohort?                   @relation(fields: [cohortId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "AcademyEnrollment_cohortId_fkey", index: false)
+    course               AcademyCourse                    @relation(fields: [courseId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "AcademyEnrollment_courseId_fkey", index: false)
+    user                 User?                            @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "AcademyEnrollment_userId_fkey", index: false)
+    payments             Payment[]
+    practicalAssessments PracticalAssessment[]
+    studentKitIssuances  StudentKitIssuance[]
+
+    @@index([studentCode], map: "AcademyEnrollment_studentCode_key", unique: true)
+  }
+
+  model StudioResource {
+    id             String          @id(map: "StudioResource_pkey")
+    code           String
+    locationRoom   String
+    name           String
+    resourceType   String
+    status         String          @default("AVAILABLE")
+    classSchedules ClassSchedule[]
+
+    @@index([code], map: "StudioResource_code_key", unique: true)
+  }
+
+  model ClassSchedule {
+    id               String          @id(map: "ClassSchedule_pkey")
+    cohortId         String
+    dayOfWeek        String
+    endTime          String
+    sessionTopic     String
+    startTime        String
+    studioResourceId String?
+    cohort           AcademyCohort   @relation(fields: [cohortId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "ClassSchedule_cohortId_fkey", index: false)
+    studioResource   StudioResource? @relation(fields: [studioResourceId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "ClassSchedule_studioResourceId_fkey", index: false)
+  }
+
+  model StudentKitIssuance {
+    id            String                          @id(map: "StudentKitIssuance_pkey")
+    enrollmentId  String
+    issuedAt      DateTime(storage: timestamp)    @default(now())
+    issuedBy      String
+    itemLabel     String
+    notes         String?
+    quantity      Decimal(precision: 8, scale: 2)
+    rawMaterialId String?
+    enrollment    AcademyEnrollment               @relation(fields: [enrollmentId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "StudentKitIssuance_enrollmentId_fkey", index: false)
+    rawMaterial   RawMaterial?                    @relation(fields: [rawMaterialId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "StudentKitIssuance_rawMaterialId_fkey", index: false)
+  }
+
+  model PracticalAssessment {
+    id             String                          @id(map: "PracticalAssessment_pkey")
+    deliverableUrl String?
+    enrollmentId   String
+    gradedAt       DateTime(storage: timestamp)    @default(now())
+    instructorNote String?
+    maxScore       Decimal(precision: 5, scale: 2) @default(100)
+    moduleTitle    String
+    score          Decimal(precision: 5, scale: 2)
+    enrollment     AcademyEnrollment               @relation(fields: [enrollmentId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "PracticalAssessment_enrollmentId_fkey", index: false)
+  }
+
+  model StaffProfile {
+    id         String                           @id(map: "StaffProfile_pkey")
+    department String
+    email      String
+    fullName   String
+    salaryGHS  Decimal(precision: 10, scale: 2)
+    shift      String
+    staffCode  String
+    status     String                           @default("ON_DUTY")
+    userId     String?
+    user       User?                            @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "StaffProfile_userId_fkey")
+
+    @@index([staffCode], map: "StaffProfile_staffCode_key", unique: true)
+    @@index([userId], map: "StaffProfile_userId_key", unique: true)
+  }
+
+  model LoomBatch {
+    id              String                       @id(map: "LoomBatch_pkey")
+    batchCode       String
+    createdAt       DateTime(storage: timestamp) @default(now())
+    dyeType         String
+    masterWeaver    String
+    originTown      String
+    rawMaterialId   String?
+    status          String                       @default("WEAVING")
+    stripsCompleted Int                          @default(0)
+    stripsTarget    Int                          @default(24)
+    weavePattern    String
+    rawMaterial     RawMaterial?                 @relation(fields: [rawMaterialId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "LoomBatch_rawMaterialId_fkey", index: false)
+
+    @@index([batchCode], map: "LoomBatch_batchCode_key", unique: true)
+  }
+
+  model QualityCheck {
+    id              String                       @id(map: "QualityCheck_pkey")
+    note            String                       @default("")
+    passed          Boolean                      @default(false)
+    productionJobId String
+    updatedAt       DateTime(storage: timestamp)
+    productionJob   ProductionJob                @relation(fields: [productionJobId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "QualityCheck_productionJobId_fkey")
+
+    @@index([productionJobId], map: "QualityCheck_productionJobId_key", unique: true)
+  }
+
+  model Shipment {
+    id         String                       @id(map: "Shipment_pkey")
+    carrier    String
+    dispatched Boolean                      @default(false)
+    orderId    String
+    updatedAt  DateTime(storage: timestamp)
+    waybill    String
+    order      Order                        @relation(fields: [orderId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Shipment_orderId_fkey")
+
+    @@index([orderId], map: "Shipment_orderId_key", unique: true)
+  }
+
+  model MarketingCampaign {
+    id     String @id(map: "MarketingCampaign_pkey")
+    city   String
+    date   String
+    rsvps  Int    @default(0)
+    status String @default("LIVE")
+    title  String
+  }
+
+  model InvestorInquiry {
+    id           String                       @id(map: "InvestorInquiry_pkey")
+    amountRange  String
+    createdAt    DateTime(storage: timestamp) @default(now())
+    email        String
+    fullName     String
+    notes        String                       @default("")
+    organization String
+    phone        String                       @default("")
+    tier         String
+  }
+
+  model VendorListing {
+    id           String                           @id(map: "VendorListing_pkey")
+    approved     Boolean                          @default(true)
+    category     String
+    createdAt    DateTime(storage: timestamp)     @default(now())
+    description  String                           @default("")
+    location     String
+    ownerName    String
+    phone        String                           @default("")
+    priceGHS     Decimal(precision: 10, scale: 2)
+    priceUSD     Decimal(precision: 10, scale: 2)
+    productTitle String
+    shopName     String
+  }
+
+  model SystemMetric {
+    key       String                       @id(map: "SystemMetric_pkey")
+    intValue  Int                          @default(0)
+    updatedAt DateTime(storage: timestamp)
+  }
+
+  native_enum CourseLevel {
+    BEGINNER = "BEGINNER"
+    INTERMEDIATE = "INTERMEDIATE"
+    MASTERCLASS = "MASTERCLASS"
+  }
+
+  native_enum EnrollmentStatus {
+    APPLIED = "APPLIED"
+    PARTIAL_TUITION = "PARTIAL_TUITION"
+    PAID_IN_FULL = "PAID_IN_FULL"
+    GRADUATED = "GRADUATED"
+    DROPPED = "DROPPED"
   }
 }
-

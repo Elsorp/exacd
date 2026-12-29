@@ -1,0 +1,3484 @@
+[
+  {
+    "id": "createNativeEnumType.CourseLevel",
+    "label": "Create enum type \"CourseLevel\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "CourseLevel"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"CourseLevel\"",
+        "sql": "CREATE TYPE \"public\".\"CourseLevel\" AS ENUM ('BEGINNER', 'INTERMEDIATE', 'MASTERCLASS')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.EnrollmentStatus",
+    "label": "Create enum type \"EnrollmentStatus\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "EnrollmentStatus"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"EnrollmentStatus\"",
+        "sql": "CREATE TYPE \"public\".\"EnrollmentStatus\" AS ENUM ('APPLIED', 'PARTIAL_TUITION', 'PAID_IN_FULL', 'GRADUATED', 'DROPPED')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "addNativeEnumValue.UserRole.ACADEMY_DEAN",
+    "label": "Add value \"ACADEMY_DEAN\" to enum type \"UserRole\"",
+    "summary": "Adds value \"ACADEMY_DEAN\" to enum type \"UserRole\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "UserRole"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"UserRole\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "e"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "enum type \"UserRole\""
+        }
+      },
+      {
+        "description": "ensure value \"ACADEMY_DEAN\" is absent from enum type \"UserRole\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "ACADEMY_DEAN"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "value \"ACADEMY_DEAN\" in enum type \"UserRole\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"ACADEMY_DEAN\" to enum type \"UserRole\"",
+        "sql": "ALTER TYPE \"public\".\"UserRole\" ADD VALUE 'ACADEMY_DEAN'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"ACADEMY_DEAN\" exists on enum type \"UserRole\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "ACADEMY_DEAN"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "value \"ACADEMY_DEAN\" in enum type \"UserRole\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.UserRole.INSTRUCTOR",
+    "label": "Add value \"INSTRUCTOR\" to enum type \"UserRole\"",
+    "summary": "Adds value \"INSTRUCTOR\" to enum type \"UserRole\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "UserRole"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"UserRole\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "e"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "enum type \"UserRole\""
+        }
+      },
+      {
+        "description": "ensure value \"INSTRUCTOR\" is absent from enum type \"UserRole\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "INSTRUCTOR"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "value \"INSTRUCTOR\" in enum type \"UserRole\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"INSTRUCTOR\" to enum type \"UserRole\"",
+        "sql": "ALTER TYPE \"public\".\"UserRole\" ADD VALUE 'INSTRUCTOR'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"INSTRUCTOR\" exists on enum type \"UserRole\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "INSTRUCTOR"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "value \"INSTRUCTOR\" in enum type \"UserRole\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.UserRole.STUDENT",
+    "label": "Add value \"STUDENT\" to enum type \"UserRole\"",
+    "summary": "Adds value \"STUDENT\" to enum type \"UserRole\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "UserRole"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"UserRole\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "e"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "enum type \"UserRole\""
+        }
+      },
+      {
+        "description": "ensure value \"STUDENT\" is absent from enum type \"UserRole\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "STUDENT"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "value \"STUDENT\" in enum type \"UserRole\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"STUDENT\" to enum type \"UserRole\"",
+        "sql": "ALTER TYPE \"public\".\"UserRole\" ADD VALUE 'STUDENT'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"STUDENT\" exists on enum type \"UserRole\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "STUDENT"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "value \"STUDENT\" in enum type \"UserRole\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.UserRole.FINANCE_OFFICER",
+    "label": "Add value \"FINANCE_OFFICER\" to enum type \"UserRole\"",
+    "summary": "Adds value \"FINANCE_OFFICER\" to enum type \"UserRole\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "UserRole"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"UserRole\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "e"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "enum type \"UserRole\""
+        }
+      },
+      {
+        "description": "ensure value \"FINANCE_OFFICER\" is absent from enum type \"UserRole\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "FINANCE_OFFICER"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "value \"FINANCE_OFFICER\" in enum type \"UserRole\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"FINANCE_OFFICER\" to enum type \"UserRole\"",
+        "sql": "ALTER TYPE \"public\".\"UserRole\" ADD VALUE 'FINANCE_OFFICER'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"FINANCE_OFFICER\" exists on enum type \"UserRole\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "FINANCE_OFFICER"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "value \"FINANCE_OFFICER\" in enum type \"UserRole\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.UserRole.QA_LEAD",
+    "label": "Add value \"QA_LEAD\" to enum type \"UserRole\"",
+    "summary": "Adds value \"QA_LEAD\" to enum type \"UserRole\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "UserRole"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"UserRole\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "e"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "enum type \"UserRole\""
+        }
+      },
+      {
+        "description": "ensure value \"QA_LEAD\" is absent from enum type \"UserRole\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "QA_LEAD"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "value \"QA_LEAD\" in enum type \"UserRole\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"QA_LEAD\" to enum type \"UserRole\"",
+        "sql": "ALTER TYPE \"public\".\"UserRole\" ADD VALUE 'QA_LEAD'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"QA_LEAD\" exists on enum type \"UserRole\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "QA_LEAD"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "value \"QA_LEAD\" in enum type \"UserRole\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.UserRole.LOGISTICS_COORDINATOR",
+    "label": "Add value \"LOGISTICS_COORDINATOR\" to enum type \"UserRole\"",
+    "summary": "Adds value \"LOGISTICS_COORDINATOR\" to enum type \"UserRole\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "UserRole"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"UserRole\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "e"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "enum type \"UserRole\""
+        }
+      },
+      {
+        "description": "ensure value \"LOGISTICS_COORDINATOR\" is absent from enum type \"UserRole\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "LOGISTICS_COORDINATOR"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "value \"LOGISTICS_COORDINATOR\" in enum type \"UserRole\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"LOGISTICS_COORDINATOR\" to enum type \"UserRole\"",
+        "sql": "ALTER TYPE \"public\".\"UserRole\" ADD VALUE 'LOGISTICS_COORDINATOR'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"LOGISTICS_COORDINATOR\" exists on enum type \"UserRole\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "LOGISTICS_COORDINATOR"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "value \"LOGISTICS_COORDINATOR\" in enum type \"UserRole\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.UserRole.CONCIERGE_LEAD",
+    "label": "Add value \"CONCIERGE_LEAD\" to enum type \"UserRole\"",
+    "summary": "Adds value \"CONCIERGE_LEAD\" to enum type \"UserRole\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "UserRole"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"UserRole\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "e"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "enum type \"UserRole\""
+        }
+      },
+      {
+        "description": "ensure value \"CONCIERGE_LEAD\" is absent from enum type \"UserRole\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "CONCIERGE_LEAD"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "value \"CONCIERGE_LEAD\" in enum type \"UserRole\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"CONCIERGE_LEAD\" to enum type \"UserRole\"",
+        "sql": "ALTER TYPE \"public\".\"UserRole\" ADD VALUE 'CONCIERGE_LEAD'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"CONCIERGE_LEAD\" exists on enum type \"UserRole\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "CONCIERGE_LEAD"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "value \"CONCIERGE_LEAD\" in enum type \"UserRole\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.UserRole.HR_MANAGER",
+    "label": "Add value \"HR_MANAGER\" to enum type \"UserRole\"",
+    "summary": "Adds value \"HR_MANAGER\" to enum type \"UserRole\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "UserRole"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"UserRole\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "e"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "enum type \"UserRole\""
+        }
+      },
+      {
+        "description": "ensure value \"HR_MANAGER\" is absent from enum type \"UserRole\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "HR_MANAGER"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "value \"HR_MANAGER\" in enum type \"UserRole\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"HR_MANAGER\" to enum type \"UserRole\"",
+        "sql": "ALTER TYPE \"public\".\"UserRole\" ADD VALUE 'HR_MANAGER'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"HR_MANAGER\" exists on enum type \"UserRole\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "HR_MANAGER"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "value \"HR_MANAGER\" in enum type \"UserRole\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.UserRole.MARKETING_MANAGER",
+    "label": "Add value \"MARKETING_MANAGER\" to enum type \"UserRole\"",
+    "summary": "Adds value \"MARKETING_MANAGER\" to enum type \"UserRole\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "UserRole"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"UserRole\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "e"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "enum type \"UserRole\""
+        }
+      },
+      {
+        "description": "ensure value \"MARKETING_MANAGER\" is absent from enum type \"UserRole\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "MARKETING_MANAGER"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "value \"MARKETING_MANAGER\" in enum type \"UserRole\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"MARKETING_MANAGER\" to enum type \"UserRole\"",
+        "sql": "ALTER TYPE \"public\".\"UserRole\" ADD VALUE 'MARKETING_MANAGER'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"MARKETING_MANAGER\" exists on enum type \"UserRole\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "UserRole",
+          "MARKETING_MANAGER"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "value \"MARKETING_MANAGER\" in enum type \"UserRole\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.AcademyCohort",
+    "label": "Create table \"AcademyCohort\"",
+    "summary": "Creates table \"AcademyCohort\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AcademyCohort"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AcademyCohort\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AcademyCohort\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"AcademyCohort\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AcademyCohort\"",
+        "sql": "CREATE TABLE \"public\".\"AcademyCohort\" (\n  \"courseId\" text NOT NULL,\n  \"endDate\" timestamp(3) NOT NULL,\n  \"id\" text NOT NULL,\n  \"instructorName\" text NOT NULL,\n  \"maxCapacity\" int4 DEFAULT 15 NOT NULL,\n  \"name\" text NOT NULL,\n  \"startDate\" timestamp(3) NOT NULL,\n  \"status\" text DEFAULT 'OPEN' NOT NULL,\n  CONSTRAINT \"AcademyCohort_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AcademyCohort\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"AcademyCohort\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AcademyCohort\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.AcademyCourse",
+    "label": "Create table \"AcademyCourse\"",
+    "summary": "Creates table \"AcademyCourse\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AcademyCourse"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AcademyCourse\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AcademyCourse\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"AcademyCourse\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AcademyCourse\"",
+        "sql": "CREATE TABLE \"public\".\"AcademyCourse\" (\n  \"code\" text NOT NULL,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"durationWeeks\" int4 DEFAULT 8 NOT NULL,\n  \"id\" text NOT NULL,\n  \"instructorName\" text DEFAULT 'Ex-ACD Senior Faculty' NOT NULL,\n  \"isActive\" bool DEFAULT true NOT NULL,\n  \"level\" \"CourseLevel\" DEFAULT 'BEGINNER'::\"CourseLevel\" NOT NULL,\n  \"nextCohortDate\" text DEFAULT '2027-02-01' NOT NULL,\n  \"seatsTotal\" int4 DEFAULT 15 NOT NULL,\n  \"syllabusSummary\" text NOT NULL,\n  \"title\" text NOT NULL,\n  \"tuitionGHS\" numeric(10,2) NOT NULL,\n  \"tuitionUSD\" numeric(10,2) NOT NULL,\n  CONSTRAINT \"AcademyCourse_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AcademyCourse\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"AcademyCourse\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AcademyCourse\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.AcademyEnrollment",
+    "label": "Create table \"AcademyEnrollment\"",
+    "summary": "Creates table \"AcademyEnrollment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AcademyEnrollment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AcademyEnrollment\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AcademyEnrollment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"AcademyEnrollment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AcademyEnrollment\"",
+        "sql": "CREATE TABLE \"public\".\"AcademyEnrollment\" (\n  \"amountPaid\" numeric(12,2) DEFAULT '0'::numeric(12,2) NOT NULL,\n  \"certificateSerial\" text,\n  \"cohortId\" text,\n  \"courseId\" text NOT NULL,\n  \"currency\" \"CurrencyCode\" DEFAULT 'GHS'::\"CurrencyCode\" NOT NULL,\n  \"email\" text NOT NULL,\n  \"enrolledAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"fullName\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"phone\" text DEFAULT '' NOT NULL,\n  \"portfolioUrl\" text,\n  \"status\" \"EnrollmentStatus\" DEFAULT 'PARTIAL_TUITION'::\"EnrollmentStatus\" NOT NULL,\n  \"studentCode\" text NOT NULL,\n  \"tuitionTotal\" numeric(12,2) NOT NULL,\n  \"userId\" text,\n  CONSTRAINT \"AcademyEnrollment_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AcademyEnrollment\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"AcademyEnrollment\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AcademyEnrollment\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ClassSchedule",
+    "label": "Create table \"ClassSchedule\"",
+    "summary": "Creates table \"ClassSchedule\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ClassSchedule"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ClassSchedule\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ClassSchedule\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ClassSchedule\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ClassSchedule\"",
+        "sql": "CREATE TABLE \"public\".\"ClassSchedule\" (\n  \"cohortId\" text NOT NULL,\n  \"dayOfWeek\" text NOT NULL,\n  \"endTime\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"sessionTopic\" text NOT NULL,\n  \"startTime\" text NOT NULL,\n  \"studioResourceId\" text,\n  CONSTRAINT \"ClassSchedule_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ClassSchedule\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ClassSchedule\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ClassSchedule\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.InvestorInquiry",
+    "label": "Create table \"InvestorInquiry\"",
+    "summary": "Creates table \"InvestorInquiry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "InvestorInquiry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"InvestorInquiry\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"InvestorInquiry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"InvestorInquiry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"InvestorInquiry\"",
+        "sql": "CREATE TABLE \"public\".\"InvestorInquiry\" (\n  \"amountRange\" text NOT NULL,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"email\" text NOT NULL,\n  \"fullName\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"notes\" text DEFAULT '' NOT NULL,\n  \"organization\" text NOT NULL,\n  \"phone\" text DEFAULT '' NOT NULL,\n  \"tier\" text NOT NULL,\n  CONSTRAINT \"InvestorInquiry_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"InvestorInquiry\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"InvestorInquiry\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"InvestorInquiry\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.LoomBatch",
+    "label": "Create table \"LoomBatch\"",
+    "summary": "Creates table \"LoomBatch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "LoomBatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"LoomBatch\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LoomBatch\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"LoomBatch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"LoomBatch\"",
+        "sql": "CREATE TABLE \"public\".\"LoomBatch\" (\n  \"batchCode\" text NOT NULL,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"dyeType\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"masterWeaver\" text NOT NULL,\n  \"originTown\" text NOT NULL,\n  \"rawMaterialId\" text,\n  \"status\" text DEFAULT 'WEAVING' NOT NULL,\n  \"stripsCompleted\" int4 DEFAULT 0 NOT NULL,\n  \"stripsTarget\" int4 DEFAULT 24 NOT NULL,\n  \"weavePattern\" text NOT NULL,\n  CONSTRAINT \"LoomBatch_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"LoomBatch\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"LoomBatch\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"LoomBatch\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.MarketingCampaign",
+    "label": "Create table \"MarketingCampaign\"",
+    "summary": "Creates table \"MarketingCampaign\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "MarketingCampaign"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"MarketingCampaign\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MarketingCampaign\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"MarketingCampaign\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"MarketingCampaign\"",
+        "sql": "CREATE TABLE \"public\".\"MarketingCampaign\" (\n  \"city\" text NOT NULL,\n  \"date\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"rsvps\" int4 DEFAULT 0 NOT NULL,\n  \"status\" text DEFAULT 'LIVE' NOT NULL,\n  \"title\" text NOT NULL,\n  CONSTRAINT \"MarketingCampaign_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"MarketingCampaign\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"MarketingCampaign\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"MarketingCampaign\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.MaterialLot",
+    "label": "Create table \"MaterialLot\"",
+    "summary": "Creates table \"MaterialLot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "MaterialLot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"MaterialLot\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MaterialLot\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"MaterialLot\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"MaterialLot\"",
+        "sql": "CREATE TABLE \"public\".\"MaterialLot\" (\n  \"id\" text NOT NULL,\n  \"initialQuantity\" numeric(10,2) NOT NULL,\n  \"lotNumber\" text NOT NULL,\n  \"quantityRemaining\" numeric(10,2) NOT NULL,\n  \"rawMaterialId\" text NOT NULL,\n  \"receivedAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"rollCode\" text NOT NULL,\n  \"shrinkagePct\" numeric(5,2) DEFAULT '0'::numeric(5,2) NOT NULL,\n  \"supplierName\" text,\n  CONSTRAINT \"MaterialLot_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"MaterialLot\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"MaterialLot\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"MaterialLot\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.PracticalAssessment",
+    "label": "Create table \"PracticalAssessment\"",
+    "summary": "Creates table \"PracticalAssessment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "PracticalAssessment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PracticalAssessment\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"PracticalAssessment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PracticalAssessment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PracticalAssessment\"",
+        "sql": "CREATE TABLE \"public\".\"PracticalAssessment\" (\n  \"deliverableUrl\" text,\n  \"enrollmentId\" text NOT NULL,\n  \"gradedAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"instructorNote\" text,\n  \"maxScore\" numeric(5,2) DEFAULT '100'::numeric(5,2) NOT NULL,\n  \"moduleTitle\" text NOT NULL,\n  \"score\" numeric(5,2) NOT NULL,\n  CONSTRAINT \"PracticalAssessment_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PracticalAssessment\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"PracticalAssessment\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PracticalAssessment\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.QualityCheck",
+    "label": "Create table \"QualityCheck\"",
+    "summary": "Creates table \"QualityCheck\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "QualityCheck"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"QualityCheck\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"QualityCheck\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"QualityCheck\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"QualityCheck\"",
+        "sql": "CREATE TABLE \"public\".\"QualityCheck\" (\n  \"id\" text NOT NULL,\n  \"note\" text DEFAULT '' NOT NULL,\n  \"passed\" bool DEFAULT false NOT NULL,\n  \"productionJobId\" text NOT NULL,\n  \"updatedAt\" timestamp(3) NOT NULL,\n  CONSTRAINT \"QualityCheck_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"QualityCheck\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"QualityCheck\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"QualityCheck\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Shipment",
+    "label": "Create table \"Shipment\"",
+    "summary": "Creates table \"Shipment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Shipment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Shipment\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Shipment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Shipment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Shipment\"",
+        "sql": "CREATE TABLE \"public\".\"Shipment\" (\n  \"carrier\" text NOT NULL,\n  \"dispatched\" bool DEFAULT false NOT NULL,\n  \"id\" text NOT NULL,\n  \"orderId\" text NOT NULL,\n  \"updatedAt\" timestamp(3) NOT NULL,\n  \"waybill\" text NOT NULL,\n  CONSTRAINT \"Shipment_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Shipment\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Shipment\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Shipment\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.StaffProfile",
+    "label": "Create table \"StaffProfile\"",
+    "summary": "Creates table \"StaffProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "StaffProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"StaffProfile\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StaffProfile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"StaffProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"StaffProfile\"",
+        "sql": "CREATE TABLE \"public\".\"StaffProfile\" (\n  \"department\" text NOT NULL,\n  \"email\" text NOT NULL,\n  \"fullName\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"salaryGHS\" numeric(10,2) NOT NULL,\n  \"shift\" text NOT NULL,\n  \"staffCode\" text NOT NULL,\n  \"status\" text DEFAULT 'ON_DUTY' NOT NULL,\n  \"userId\" text,\n  CONSTRAINT \"StaffProfile_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"StaffProfile\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"StaffProfile\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"StaffProfile\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.StudentKitIssuance",
+    "label": "Create table \"StudentKitIssuance\"",
+    "summary": "Creates table \"StudentKitIssuance\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "StudentKitIssuance"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"StudentKitIssuance\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StudentKitIssuance\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"StudentKitIssuance\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"StudentKitIssuance\"",
+        "sql": "CREATE TABLE \"public\".\"StudentKitIssuance\" (\n  \"enrollmentId\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"issuedAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"issuedBy\" text NOT NULL,\n  \"itemLabel\" text NOT NULL,\n  \"notes\" text,\n  \"quantity\" numeric(8,2) NOT NULL,\n  \"rawMaterialId\" text,\n  CONSTRAINT \"StudentKitIssuance_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"StudentKitIssuance\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"StudentKitIssuance\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"StudentKitIssuance\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.StudioResource",
+    "label": "Create table \"StudioResource\"",
+    "summary": "Creates table \"StudioResource\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "StudioResource"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"StudioResource\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StudioResource\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"StudioResource\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"StudioResource\"",
+        "sql": "CREATE TABLE \"public\".\"StudioResource\" (\n  \"code\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"locationRoom\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"resourceType\" text NOT NULL,\n  \"status\" text DEFAULT 'AVAILABLE' NOT NULL,\n  CONSTRAINT \"StudioResource_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"StudioResource\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"StudioResource\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"StudioResource\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SystemMetric",
+    "label": "Create table \"SystemMetric\"",
+    "summary": "Creates table \"SystemMetric\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SystemMetric"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SystemMetric\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SystemMetric\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SystemMetric\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SystemMetric\"",
+        "sql": "CREATE TABLE \"public\".\"SystemMetric\" (\n  \"intValue\" int4 DEFAULT 0 NOT NULL,\n  \"key\" text NOT NULL,\n  \"updatedAt\" timestamp(3) NOT NULL,\n  CONSTRAINT \"SystemMetric_pkey\" PRIMARY KEY (\"key\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SystemMetric\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SystemMetric\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SystemMetric\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.VendorListing",
+    "label": "Create table \"VendorListing\"",
+    "summary": "Creates table \"VendorListing\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "VendorListing"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"VendorListing\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"VendorListing\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"VendorListing\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"VendorListing\"",
+        "sql": "CREATE TABLE \"public\".\"VendorListing\" (\n  \"approved\" bool DEFAULT true NOT NULL,\n  \"category\" text NOT NULL,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"description\" text DEFAULT '' NOT NULL,\n  \"id\" text NOT NULL,\n  \"location\" text NOT NULL,\n  \"ownerName\" text NOT NULL,\n  \"phone\" text DEFAULT '' NOT NULL,\n  \"priceGHS\" numeric(10,2) NOT NULL,\n  \"priceUSD\" numeric(10,2) NOT NULL,\n  \"productTitle\" text NOT NULL,\n  \"shopName\" text NOT NULL,\n  CONSTRAINT \"VendorListing_pkey\" PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"VendorListing\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"VendorListing\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"VendorListing\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.OrderItem.enrollmentId",
+    "label": "Add column \"enrollmentId\" to \"OrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "enrollmentId",
+        "table": "OrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"enrollmentId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "OrderItem",
+          "enrollmentId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"enrollmentId\" on \"OrderItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"enrollmentId\"",
+        "sql": "ALTER TABLE \"public\".\"OrderItem\" ADD COLUMN \"enrollmentId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"enrollmentId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "OrderItem",
+          "enrollmentId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"enrollmentId\" on \"OrderItem\""
+        }
+      },
+      {
+        "description": "verify column \"enrollmentId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "OrderItem",
+          "enrollmentId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.OrderItem.exchangeRateToGHS",
+    "label": "Add column \"exchangeRateToGHS\" to \"OrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "exchangeRateToGHS",
+        "table": "OrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"exchangeRateToGHS\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "OrderItem",
+          "exchangeRateToGHS"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"exchangeRateToGHS\" on \"OrderItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"exchangeRateToGHS\"",
+        "sql": "ALTER TABLE \"public\".\"OrderItem\" ADD COLUMN \"exchangeRateToGHS\" numeric(10,4) DEFAULT '1'::numeric(10,4) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"exchangeRateToGHS\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "OrderItem",
+          "exchangeRateToGHS"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"exchangeRateToGHS\" on \"OrderItem\""
+        }
+      },
+      {
+        "description": "verify column \"exchangeRateToGHS\" has type \"numeric(10,4)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "OrderItem",
+          "exchangeRateToGHS",
+          "numeric(10,4)"
+        ]
+      },
+      {
+        "description": "verify column \"exchangeRateToGHS\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "OrderItem",
+          "exchangeRateToGHS",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Payment.enrollmentId",
+    "label": "Add column \"enrollmentId\" to \"Payment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "enrollmentId",
+        "table": "Payment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"enrollmentId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Payment",
+          "enrollmentId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"enrollmentId\" on \"Payment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"enrollmentId\"",
+        "sql": "ALTER TABLE \"public\".\"Payment\" ADD COLUMN \"enrollmentId\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"enrollmentId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Payment",
+          "enrollmentId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"enrollmentId\" on \"Payment\""
+        }
+      },
+      {
+        "description": "verify column \"enrollmentId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Payment",
+          "enrollmentId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Payment.exchangeRateToGHS",
+    "label": "Add column \"exchangeRateToGHS\" to \"Payment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "exchangeRateToGHS",
+        "table": "Payment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"exchangeRateToGHS\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Payment",
+          "exchangeRateToGHS"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"exchangeRateToGHS\" on \"Payment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"exchangeRateToGHS\"",
+        "sql": "ALTER TABLE \"public\".\"Payment\" ADD COLUMN \"exchangeRateToGHS\" numeric(10,4) DEFAULT '1'::numeric(10,4) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"exchangeRateToGHS\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Payment",
+          "exchangeRateToGHS"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"exchangeRateToGHS\" on \"Payment\""
+        }
+      },
+      {
+        "description": "verify column \"exchangeRateToGHS\" has type \"numeric(10,4)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Payment",
+          "exchangeRateToGHS",
+          "numeric(10,4)"
+        ]
+      },
+      {
+        "description": "verify column \"exchangeRateToGHS\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Payment",
+          "exchangeRateToGHS",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Product.constructionSpecs",
+    "label": "Add column \"constructionSpecs\" to \"Product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "constructionSpecs",
+        "table": "Product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"constructionSpecs\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "constructionSpecs"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"constructionSpecs\" on \"Product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"constructionSpecs\"",
+        "sql": "ALTER TABLE \"public\".\"Product\" ADD COLUMN \"constructionSpecs\" jsonb"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"constructionSpecs\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "constructionSpecs"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"constructionSpecs\" on \"Product\""
+        }
+      },
+      {
+        "description": "verify column \"constructionSpecs\" has type \"jsonb\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "constructionSpecs",
+          "jsonb"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Product.estimatedLaborCostGHS",
+    "label": "Add column \"estimatedLaborCostGHS\" to \"Product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "estimatedLaborCostGHS",
+        "table": "Product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"estimatedLaborCostGHS\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "estimatedLaborCostGHS"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"estimatedLaborCostGHS\" on \"Product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"estimatedLaborCostGHS\"",
+        "sql": "ALTER TABLE \"public\".\"Product\" ADD COLUMN \"estimatedLaborCostGHS\" numeric(10,2) DEFAULT '0'::numeric(10,2) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"estimatedLaborCostGHS\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "estimatedLaborCostGHS"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"estimatedLaborCostGHS\" on \"Product\""
+        }
+      },
+      {
+        "description": "verify column \"estimatedLaborCostGHS\" has type \"numeric(10,2)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "estimatedLaborCostGHS",
+          "numeric(10,2)"
+        ]
+      },
+      {
+        "description": "verify column \"estimatedLaborCostGHS\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "estimatedLaborCostGHS",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Product.techPackUrl",
+    "label": "Add column \"techPackUrl\" to \"Product\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "techPackUrl",
+        "table": "Product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"techPackUrl\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "techPackUrl"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"techPackUrl\" on \"Product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"techPackUrl\"",
+        "sql": "ALTER TABLE \"public\".\"Product\" ADD COLUMN \"techPackUrl\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"techPackUrl\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "techPackUrl"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"techPackUrl\" on \"Product\""
+        }
+      },
+      {
+        "description": "verify column \"techPackUrl\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Product",
+          "techPackUrl",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProductionJob.isLaborPaid",
+    "label": "Add column \"isLaborPaid\" to \"ProductionJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "isLaborPaid",
+        "table": "ProductionJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"isLaborPaid\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductionJob",
+          "isLaborPaid"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"isLaborPaid\" on \"ProductionJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"isLaborPaid\"",
+        "sql": "ALTER TABLE \"public\".\"ProductionJob\" ADD COLUMN \"isLaborPaid\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"isLaborPaid\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductionJob",
+          "isLaborPaid"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"isLaborPaid\" on \"ProductionJob\""
+        }
+      },
+      {
+        "description": "verify column \"isLaborPaid\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProductionJob",
+          "isLaborPaid",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"isLaborPaid\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductionJob",
+          "isLaborPaid",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProductionJob.laborPayoutGHS",
+    "label": "Add column \"laborPayoutGHS\" to \"ProductionJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "laborPayoutGHS",
+        "table": "ProductionJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"laborPayoutGHS\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductionJob",
+          "laborPayoutGHS"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"laborPayoutGHS\" on \"ProductionJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"laborPayoutGHS\"",
+        "sql": "ALTER TABLE \"public\".\"ProductionJob\" ADD COLUMN \"laborPayoutGHS\" numeric(10,2) DEFAULT '0'::numeric(10,2) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"laborPayoutGHS\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductionJob",
+          "laborPayoutGHS"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"laborPayoutGHS\" on \"ProductionJob\""
+        }
+      },
+      {
+        "description": "verify column \"laborPayoutGHS\" has type \"numeric(10,2)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProductionJob",
+          "laborPayoutGHS",
+          "numeric(10,2)"
+        ]
+      },
+      {
+        "description": "verify column \"laborPayoutGHS\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductionJob",
+          "laborPayoutGHS",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProductionJob.materialWastageQty",
+    "label": "Add column \"materialWastageQty\" to \"ProductionJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "materialWastageQty",
+        "table": "ProductionJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"materialWastageQty\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductionJob",
+          "materialWastageQty"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"materialWastageQty\" on \"ProductionJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"materialWastageQty\"",
+        "sql": "ALTER TABLE \"public\".\"ProductionJob\" ADD COLUMN \"materialWastageQty\" numeric(8,2) DEFAULT '0'::numeric(8,2) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"materialWastageQty\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductionJob",
+          "materialWastageQty"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"materialWastageQty\" on \"ProductionJob\""
+        }
+      },
+      {
+        "description": "verify column \"materialWastageQty\" has type \"numeric(8,2)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProductionJob",
+          "materialWastageQty",
+          "numeric(8,2)"
+        ]
+      },
+      {
+        "description": "verify column \"materialWastageQty\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductionJob",
+          "materialWastageQty",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProductionJob.stageHistory",
+    "label": "Add column \"stageHistory\" to \"ProductionJob\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "stageHistory",
+        "table": "ProductionJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"stageHistory\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductionJob",
+          "stageHistory"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"stageHistory\" on \"ProductionJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"stageHistory\"",
+        "sql": "ALTER TABLE \"public\".\"ProductionJob\" ADD COLUMN \"stageHistory\" jsonb"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"stageHistory\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProductionJob",
+          "stageHistory"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"stageHistory\" on \"ProductionJob\""
+        }
+      },
+      {
+        "description": "verify column \"stageHistory\" has type \"jsonb\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProductionJob",
+          "stageHistory",
+          "jsonb"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.dropNotNull.OrderItem.orderId",
+    "label": "Drop NOT NULL on \"OrderItem\".\"orderId\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "orderId",
+        "table": "OrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"orderId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "OrderItem",
+          "orderId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"orderId\" on \"OrderItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop NOT NULL on \"orderId\"",
+        "sql": "ALTER TABLE \"public\".\"OrderItem\" ALTER COLUMN \"orderId\" DROP NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"orderId\" is nullable",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "OrderItem",
+          "orderId",
+          "YES"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.dropNotNull.Payment.orderId",
+    "label": "Drop NOT NULL on \"Payment\".\"orderId\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "orderId",
+        "table": "Payment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"orderId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Payment",
+          "orderId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"orderId\" on \"Payment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop NOT NULL on \"orderId\"",
+        "sql": "ALTER TABLE \"public\".\"Payment\" ALTER COLUMN \"orderId\" DROP NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"orderId\" is nullable",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Payment",
+          "orderId",
+          "YES"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AcademyCourse.AcademyCourse_code_key",
+    "label": "Create index \"AcademyCourse_code_key\" on \"AcademyCourse\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AcademyCourse_code_key",
+        "table": "AcademyCourse"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AcademyCourse_code_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AcademyCourse_code_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AcademyCourse_code_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AcademyCourse_code_key\"",
+        "sql": "CREATE UNIQUE INDEX \"AcademyCourse_code_key\" ON \"public\".\"AcademyCourse\" (\"code\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AcademyCourse_code_key\" exists on \"AcademyCourse\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"AcademyCourse_code_key\"",
+          "i",
+          "I",
+          "\"public\".\"AcademyCourse\"",
+          "btree",
+          "[\"code\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AcademyEnrollment.AcademyEnrollment_studentCode_key",
+    "label": "Create index \"AcademyEnrollment_studentCode_key\" on \"AcademyEnrollment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AcademyEnrollment_studentCode_key",
+        "table": "AcademyEnrollment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AcademyEnrollment_studentCode_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AcademyEnrollment_studentCode_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AcademyEnrollment_studentCode_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AcademyEnrollment_studentCode_key\"",
+        "sql": "CREATE UNIQUE INDEX \"AcademyEnrollment_studentCode_key\" ON \"public\".\"AcademyEnrollment\" (\"studentCode\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AcademyEnrollment_studentCode_key\" exists on \"AcademyEnrollment\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"AcademyEnrollment_studentCode_key\"",
+          "i",
+          "I",
+          "\"public\".\"AcademyEnrollment\"",
+          "btree",
+          "[\"studentCode\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LoomBatch.LoomBatch_batchCode_key",
+    "label": "Create index \"LoomBatch_batchCode_key\" on \"LoomBatch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LoomBatch_batchCode_key",
+        "table": "LoomBatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LoomBatch_batchCode_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LoomBatch_batchCode_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LoomBatch_batchCode_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LoomBatch_batchCode_key\"",
+        "sql": "CREATE UNIQUE INDEX \"LoomBatch_batchCode_key\" ON \"public\".\"LoomBatch\" (\"batchCode\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LoomBatch_batchCode_key\" exists on \"LoomBatch\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LoomBatch_batchCode_key\"",
+          "i",
+          "I",
+          "\"public\".\"LoomBatch\"",
+          "btree",
+          "[\"batchCode\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MaterialLot.MaterialLot_rollCode_key",
+    "label": "Create index \"MaterialLot_rollCode_key\" on \"MaterialLot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MaterialLot_rollCode_key",
+        "table": "MaterialLot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MaterialLot_rollCode_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MaterialLot_rollCode_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MaterialLot_rollCode_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MaterialLot_rollCode_key\"",
+        "sql": "CREATE UNIQUE INDEX \"MaterialLot_rollCode_key\" ON \"public\".\"MaterialLot\" (\"rollCode\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MaterialLot_rollCode_key\" exists on \"MaterialLot\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MaterialLot_rollCode_key\"",
+          "i",
+          "I",
+          "\"public\".\"MaterialLot\"",
+          "btree",
+          "[\"rollCode\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.QualityCheck.QualityCheck_productionJobId_key",
+    "label": "Create index \"QualityCheck_productionJobId_key\" on \"QualityCheck\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "QualityCheck_productionJobId_key",
+        "table": "QualityCheck"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"QualityCheck_productionJobId_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"QualityCheck_productionJobId_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"QualityCheck_productionJobId_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"QualityCheck_productionJobId_key\"",
+        "sql": "CREATE UNIQUE INDEX \"QualityCheck_productionJobId_key\" ON \"public\".\"QualityCheck\" (\"productionJobId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"QualityCheck_productionJobId_key\" exists on \"QualityCheck\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"QualityCheck_productionJobId_key\"",
+          "i",
+          "I",
+          "\"public\".\"QualityCheck\"",
+          "btree",
+          "[\"productionJobId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Shipment.Shipment_orderId_key",
+    "label": "Create index \"Shipment_orderId_key\" on \"Shipment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Shipment_orderId_key",
+        "table": "Shipment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Shipment_orderId_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Shipment_orderId_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Shipment_orderId_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Shipment_orderId_key\"",
+        "sql": "CREATE UNIQUE INDEX \"Shipment_orderId_key\" ON \"public\".\"Shipment\" (\"orderId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Shipment_orderId_key\" exists on \"Shipment\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Shipment_orderId_key\"",
+          "i",
+          "I",
+          "\"public\".\"Shipment\"",
+          "btree",
+          "[\"orderId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.StaffProfile.StaffProfile_staffCode_key",
+    "label": "Create index \"StaffProfile_staffCode_key\" on \"StaffProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "StaffProfile_staffCode_key",
+        "table": "StaffProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"StaffProfile_staffCode_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StaffProfile_staffCode_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"StaffProfile_staffCode_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"StaffProfile_staffCode_key\"",
+        "sql": "CREATE UNIQUE INDEX \"StaffProfile_staffCode_key\" ON \"public\".\"StaffProfile\" (\"staffCode\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"StaffProfile_staffCode_key\" exists on \"StaffProfile\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"StaffProfile_staffCode_key\"",
+          "i",
+          "I",
+          "\"public\".\"StaffProfile\"",
+          "btree",
+          "[\"staffCode\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.StaffProfile.StaffProfile_userId_key",
+    "label": "Create index \"StaffProfile_userId_key\" on \"StaffProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "StaffProfile_userId_key",
+        "table": "StaffProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"StaffProfile_userId_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StaffProfile_userId_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"StaffProfile_userId_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"StaffProfile_userId_key\"",
+        "sql": "CREATE UNIQUE INDEX \"StaffProfile_userId_key\" ON \"public\".\"StaffProfile\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"StaffProfile_userId_key\" exists on \"StaffProfile\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"StaffProfile_userId_key\"",
+          "i",
+          "I",
+          "\"public\".\"StaffProfile\"",
+          "btree",
+          "[\"userId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.StudioResource.StudioResource_code_key",
+    "label": "Create index \"StudioResource_code_key\" on \"StudioResource\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "StudioResource_code_key",
+        "table": "StudioResource"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"StudioResource_code_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"StudioResource_code_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"StudioResource_code_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"StudioResource_code_key\"",
+        "sql": "CREATE UNIQUE INDEX \"StudioResource_code_key\" ON \"public\".\"StudioResource\" (\"code\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"StudioResource_code_key\" exists on \"StudioResource\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"StudioResource_code_key\"",
+          "i",
+          "I",
+          "\"public\".\"StudioResource\"",
+          "btree",
+          "[\"code\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AcademyCohort.AcademyCohort_courseId_fkey",
+    "label": "Add foreign key \"AcademyCohort_courseId_fkey\" on \"AcademyCohort\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AcademyCohort_courseId_fkey",
+        "table": "AcademyCohort"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AcademyCohort_courseId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AcademyCohort_courseId_fkey",
+          "public",
+          "\"public\".\"AcademyCohort\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"AcademyCohort_courseId_fkey\" on \"AcademyCohort\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AcademyCohort_courseId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AcademyCohort\"\nADD CONSTRAINT \"AcademyCohort_courseId_fkey\"\nFOREIGN KEY (\"courseId\")\nREFERENCES \"public\".\"AcademyCourse\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AcademyCohort_courseId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "AcademyCohort_courseId_fkey",
+          "public",
+          "\"public\".\"AcademyCohort\"",
+          "f",
+          "[\"courseId\"]",
+          "\"public\".\"AcademyCourse\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AcademyEnrollment.AcademyEnrollment_cohortId_fkey",
+    "label": "Add foreign key \"AcademyEnrollment_cohortId_fkey\" on \"AcademyEnrollment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AcademyEnrollment_cohortId_fkey",
+        "table": "AcademyEnrollment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AcademyEnrollment_cohortId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AcademyEnrollment_cohortId_fkey",
+          "public",
+          "\"public\".\"AcademyEnrollment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"AcademyEnrollment_cohortId_fkey\" on \"AcademyEnrollment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AcademyEnrollment_cohortId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AcademyEnrollment\"\nADD CONSTRAINT \"AcademyEnrollment_cohortId_fkey\"\nFOREIGN KEY (\"cohortId\")\nREFERENCES \"public\".\"AcademyCohort\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AcademyEnrollment_cohortId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "AcademyEnrollment_cohortId_fkey",
+          "public",
+          "\"public\".\"AcademyEnrollment\"",
+          "f",
+          "[\"cohortId\"]",
+          "\"public\".\"AcademyCohort\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AcademyEnrollment.AcademyEnrollment_courseId_fkey",
+    "label": "Add foreign key \"AcademyEnrollment_courseId_fkey\" on \"AcademyEnrollment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AcademyEnrollment_courseId_fkey",
+        "table": "AcademyEnrollment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AcademyEnrollment_courseId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AcademyEnrollment_courseId_fkey",
+          "public",
+          "\"public\".\"AcademyEnrollment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"AcademyEnrollment_courseId_fkey\" on \"AcademyEnrollment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AcademyEnrollment_courseId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AcademyEnrollment\"\nADD CONSTRAINT \"AcademyEnrollment_courseId_fkey\"\nFOREIGN KEY (\"courseId\")\nREFERENCES \"public\".\"AcademyCourse\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AcademyEnrollment_courseId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "AcademyEnrollment_courseId_fkey",
+          "public",
+          "\"public\".\"AcademyEnrollment\"",
+          "f",
+          "[\"courseId\"]",
+          "\"public\".\"AcademyCourse\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AcademyEnrollment.AcademyEnrollment_userId_fkey",
+    "label": "Add foreign key \"AcademyEnrollment_userId_fkey\" on \"AcademyEnrollment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AcademyEnrollment_userId_fkey",
+        "table": "AcademyEnrollment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AcademyEnrollment_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AcademyEnrollment_userId_fkey",
+          "public",
+          "\"public\".\"AcademyEnrollment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"AcademyEnrollment_userId_fkey\" on \"AcademyEnrollment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AcademyEnrollment_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AcademyEnrollment\"\nADD CONSTRAINT \"AcademyEnrollment_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AcademyEnrollment_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "AcademyEnrollment_userId_fkey",
+          "public",
+          "\"public\".\"AcademyEnrollment\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ClassSchedule.ClassSchedule_cohortId_fkey",
+    "label": "Add foreign key \"ClassSchedule_cohortId_fkey\" on \"ClassSchedule\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ClassSchedule_cohortId_fkey",
+        "table": "ClassSchedule"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ClassSchedule_cohortId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ClassSchedule_cohortId_fkey",
+          "public",
+          "\"public\".\"ClassSchedule\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ClassSchedule_cohortId_fkey\" on \"ClassSchedule\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ClassSchedule_cohortId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ClassSchedule\"\nADD CONSTRAINT \"ClassSchedule_cohortId_fkey\"\nFOREIGN KEY (\"cohortId\")\nREFERENCES \"public\".\"AcademyCohort\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ClassSchedule_cohortId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ClassSchedule_cohortId_fkey",
+          "public",
+          "\"public\".\"ClassSchedule\"",
+          "f",
+          "[\"cohortId\"]",
+          "\"public\".\"AcademyCohort\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ClassSchedule.ClassSchedule_studioResourceId_fkey",
+    "label": "Add foreign key \"ClassSchedule_studioResourceId_fkey\" on \"ClassSchedule\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ClassSchedule_studioResourceId_fkey",
+        "table": "ClassSchedule"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ClassSchedule_studioResourceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ClassSchedule_studioResourceId_fkey",
+          "public",
+          "\"public\".\"ClassSchedule\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ClassSchedule_studioResourceId_fkey\" on \"ClassSchedule\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ClassSchedule_studioResourceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ClassSchedule\"\nADD CONSTRAINT \"ClassSchedule_studioResourceId_fkey\"\nFOREIGN KEY (\"studioResourceId\")\nREFERENCES \"public\".\"StudioResource\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ClassSchedule_studioResourceId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ClassSchedule_studioResourceId_fkey",
+          "public",
+          "\"public\".\"ClassSchedule\"",
+          "f",
+          "[\"studioResourceId\"]",
+          "\"public\".\"StudioResource\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.LoomBatch.LoomBatch_rawMaterialId_fkey",
+    "label": "Add foreign key \"LoomBatch_rawMaterialId_fkey\" on \"LoomBatch\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "LoomBatch_rawMaterialId_fkey",
+        "table": "LoomBatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"LoomBatch_rawMaterialId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LoomBatch_rawMaterialId_fkey",
+          "public",
+          "\"public\".\"LoomBatch\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"LoomBatch_rawMaterialId_fkey\" on \"LoomBatch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"LoomBatch_rawMaterialId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"LoomBatch\"\nADD CONSTRAINT \"LoomBatch_rawMaterialId_fkey\"\nFOREIGN KEY (\"rawMaterialId\")\nREFERENCES \"public\".\"RawMaterial\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"LoomBatch_rawMaterialId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "LoomBatch_rawMaterialId_fkey",
+          "public",
+          "\"public\".\"LoomBatch\"",
+          "f",
+          "[\"rawMaterialId\"]",
+          "\"public\".\"RawMaterial\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MaterialLot.MaterialLot_rawMaterialId_fkey",
+    "label": "Add foreign key \"MaterialLot_rawMaterialId_fkey\" on \"MaterialLot\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MaterialLot_rawMaterialId_fkey",
+        "table": "MaterialLot"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MaterialLot_rawMaterialId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MaterialLot_rawMaterialId_fkey",
+          "public",
+          "\"public\".\"MaterialLot\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MaterialLot_rawMaterialId_fkey\" on \"MaterialLot\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MaterialLot_rawMaterialId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MaterialLot\"\nADD CONSTRAINT \"MaterialLot_rawMaterialId_fkey\"\nFOREIGN KEY (\"rawMaterialId\")\nREFERENCES \"public\".\"RawMaterial\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MaterialLot_rawMaterialId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MaterialLot_rawMaterialId_fkey",
+          "public",
+          "\"public\".\"MaterialLot\"",
+          "f",
+          "[\"rawMaterialId\"]",
+          "\"public\".\"RawMaterial\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.OrderItem.Payment_enrollmentId_fkey",
+    "label": "Add foreign key \"Payment_enrollmentId_fkey\" on \"OrderItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Payment_enrollmentId_fkey",
+        "table": "OrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Payment_enrollmentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Payment_enrollmentId_fkey",
+          "public",
+          "\"public\".\"OrderItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Payment_enrollmentId_fkey\" on \"OrderItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Payment_enrollmentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"OrderItem\"\nADD CONSTRAINT \"Payment_enrollmentId_fkey\"\nFOREIGN KEY (\"enrollmentId\")\nREFERENCES \"public\".\"AcademyEnrollment\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Payment_enrollmentId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Payment_enrollmentId_fkey",
+          "public",
+          "\"public\".\"OrderItem\"",
+          "f",
+          "[\"enrollmentId\"]",
+          "\"public\".\"AcademyEnrollment\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Payment.Payment_enrollmentId_fkey",
+    "label": "Add foreign key \"Payment_enrollmentId_fkey\" on \"Payment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Payment_enrollmentId_fkey",
+        "table": "Payment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Payment_enrollmentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Payment_enrollmentId_fkey",
+          "public",
+          "\"public\".\"Payment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Payment_enrollmentId_fkey\" on \"Payment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Payment_enrollmentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Payment\"\nADD CONSTRAINT \"Payment_enrollmentId_fkey\"\nFOREIGN KEY (\"enrollmentId\")\nREFERENCES \"public\".\"AcademyEnrollment\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Payment_enrollmentId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Payment_enrollmentId_fkey",
+          "public",
+          "\"public\".\"Payment\"",
+          "f",
+          "[\"enrollmentId\"]",
+          "\"public\".\"AcademyEnrollment\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.PracticalAssessment.PracticalAssessment_enrollmentId_fkey",
+    "label": "Add foreign key \"PracticalAssessment_enrollmentId_fkey\" on \"PracticalAssessment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "PracticalAssessment_enrollmentId_fkey",
+        "table": "PracticalAssessment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"PracticalAssessment_enrollmentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "PracticalAssessment_enrollmentId_fkey",
+          "public",
+          "\"public\".\"PracticalAssessment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"PracticalAssessment_enrollmentId_fkey\" on \"PracticalAssessment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"PracticalAssessment_enrollmentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"PracticalAssessment\"\nADD CONSTRAINT \"PracticalAssessment_enrollmentId_fkey\"\nFOREIGN KEY (\"enrollmentId\")\nREFERENCES \"public\".\"AcademyEnrollment\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"PracticalAssessment_enrollmentId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "PracticalAssessment_enrollmentId_fkey",
+          "public",
+          "\"public\".\"PracticalAssessment\"",
+          "f",
+          "[\"enrollmentId\"]",
+          "\"public\".\"AcademyEnrollment\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.QualityCheck.QualityCheck_productionJobId_fkey",
+    "label": "Add foreign key \"QualityCheck_productionJobId_fkey\" on \"QualityCheck\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "QualityCheck_productionJobId_fkey",
+        "table": "QualityCheck"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"QualityCheck_productionJobId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "QualityCheck_productionJobId_fkey",
+          "public",
+          "\"public\".\"QualityCheck\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"QualityCheck_productionJobId_fkey\" on \"QualityCheck\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"QualityCheck_productionJobId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"QualityCheck\"\nADD CONSTRAINT \"QualityCheck_productionJobId_fkey\"\nFOREIGN KEY (\"productionJobId\")\nREFERENCES \"public\".\"ProductionJob\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"QualityCheck_productionJobId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "QualityCheck_productionJobId_fkey",
+          "public",
+          "\"public\".\"QualityCheck\"",
+          "f",
+          "[\"productionJobId\"]",
+          "\"public\".\"ProductionJob\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Shipment.Shipment_orderId_fkey",
+    "label": "Add foreign key \"Shipment_orderId_fkey\" on \"Shipment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Shipment_orderId_fkey",
+        "table": "Shipment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Shipment_orderId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Shipment_orderId_fkey",
+          "public",
+          "\"public\".\"Shipment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Shipment_orderId_fkey\" on \"Shipment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Shipment_orderId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Shipment\"\nADD CONSTRAINT \"Shipment_orderId_fkey\"\nFOREIGN KEY (\"orderId\")\nREFERENCES \"public\".\"Order\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Shipment_orderId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Shipment_orderId_fkey",
+          "public",
+          "\"public\".\"Shipment\"",
+          "f",
+          "[\"orderId\"]",
+          "\"public\".\"Order\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.StaffProfile.StaffProfile_userId_fkey",
+    "label": "Add foreign key \"StaffProfile_userId_fkey\" on \"StaffProfile\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "StaffProfile_userId_fkey",
+        "table": "StaffProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"StaffProfile_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StaffProfile_userId_fkey",
+          "public",
+          "\"public\".\"StaffProfile\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"StaffProfile_userId_fkey\" on \"StaffProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"StaffProfile_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"StaffProfile\"\nADD CONSTRAINT \"StaffProfile_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"StaffProfile_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "StaffProfile_userId_fkey",
+          "public",
+          "\"public\".\"StaffProfile\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.StudentKitIssuance.StudentKitIssuance_enrollmentId_fkey",
+    "label": "Add foreign key \"StudentKitIssuance_enrollmentId_fkey\" on \"StudentKitIssuance\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "StudentKitIssuance_enrollmentId_fkey",
+        "table": "StudentKitIssuance"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"StudentKitIssuance_enrollmentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StudentKitIssuance_enrollmentId_fkey",
+          "public",
+          "\"public\".\"StudentKitIssuance\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"StudentKitIssuance_enrollmentId_fkey\" on \"StudentKitIssuance\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"StudentKitIssuance_enrollmentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"StudentKitIssuance\"\nADD CONSTRAINT \"StudentKitIssuance_enrollmentId_fkey\"\nFOREIGN KEY (\"enrollmentId\")\nREFERENCES \"public\".\"AcademyEnrollment\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"StudentKitIssuance_enrollmentId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "StudentKitIssuance_enrollmentId_fkey",
+          "public",
+          "\"public\".\"StudentKitIssuance\"",
+          "f",
+          "[\"enrollmentId\"]",
+          "\"public\".\"AcademyEnrollment\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.StudentKitIssuance.StudentKitIssuance_rawMaterialId_fkey",
+    "label": "Add foreign key \"StudentKitIssuance_rawMaterialId_fkey\" on \"StudentKitIssuance\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "StudentKitIssuance_rawMaterialId_fkey",
+        "table": "StudentKitIssuance"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"StudentKitIssuance_rawMaterialId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "StudentKitIssuance_rawMaterialId_fkey",
+          "public",
+          "\"public\".\"StudentKitIssuance\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"StudentKitIssuance_rawMaterialId_fkey\" on \"StudentKitIssuance\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"StudentKitIssuance_rawMaterialId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"StudentKitIssuance\"\nADD CONSTRAINT \"StudentKitIssuance_rawMaterialId_fkey\"\nFOREIGN KEY (\"rawMaterialId\")\nREFERENCES \"public\".\"RawMaterial\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"StudentKitIssuance_rawMaterialId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "StudentKitIssuance_rawMaterialId_fkey",
+          "public",
+          "\"public\".\"StudentKitIssuance\"",
+          "f",
+          "[\"rawMaterialId\"]",
+          "\"public\".\"RawMaterial\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  }
+]

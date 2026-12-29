@@ -123,7 +123,7 @@ export class PaymentsController {
       const total = new BigNumber(order.totalAmount.toString());
       const isFullyPaid = newPaid.isGreaterThanOrEqualTo(total);
 
-      await this.prisma.db.orm.public.Payment.create({
+      await this.prisma.db.orm.public.Payment.create({ id: crypto.randomUUID(),
         orderId: order.id,
         gateway: gatewayLabel,
         reference: body.reference,
@@ -159,7 +159,7 @@ export class PaymentsController {
       const amountMajor = Number(event.data.amount || 0) / 100;
 
       if (meta.enrollmentId) {
-        const overview = this.academyService.getOverview();
+        const overview = await this.academyService.getOverview();
         const enr = overview.enrollments.find((e) => e.id === meta.enrollmentId);
         if (enr && enr.amountPaid === 0 && amountMajor > 0) {
           this.academyService.recordTuitionPayment(enr.id, amountMajor);
@@ -196,7 +196,7 @@ export class PaymentsController {
     const updatedPaid = alreadyPaid.plus(paymentAmount);
     const isFullyPaid = updatedPaid.isGreaterThanOrEqualTo(total);
 
-    await this.prisma.db.orm.public.Payment.create({
+    await this.prisma.db.orm.public.Payment.create({ id: crypto.randomUUID(),
       orderId: order.id,
       gateway: body.gateway || 'MOMO_DIRECT',
       reference: `BAL-${Date.now()}`,

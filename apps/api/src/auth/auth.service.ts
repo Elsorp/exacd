@@ -16,7 +16,12 @@ export type DepartmentRole =
   | 'MARKETING_DIRECTOR'
   | 'REGISTRAR'
   | 'TEXTILE_LAB'
-  | 'VENDOR_DESK';
+  | 'VENDOR_DESK'
+  | 'INSTRUCTOR'
+  | 'STUDENT'
+  | 'QA_LEAD'
+  | 'LOGISTICS_COORDINATOR'
+  | 'MARKETING_MANAGER';
 
 export interface StaffAccount {
   staffId: string;

@@ -36,11 +36,13 @@ export class CatalogService {
     const serializedUnits = await this.prisma.db.orm.public.SerializedUnit.all();
     const bomItems = await this.prisma.db.orm.public.BillOfMaterial.all();
     const rawMaterials = await this.prisma.db.orm.public.RawMaterial.all();
+    const collections = await this.prisma.db.orm.public.Collection.all();
     const mediaMap = readLookbookMedia();
 
     return products.map((product) => ({
       ...product,
-      imageUrl: mediaMap[product.id] || DEFAULT_LOOKBOOK[product.archetype] || DEFAULT_LOOKBOOK.RTW_BATCH,
+      imageUrl: mediaMap[product.id] || product.techPackUrl || DEFAULT_LOOKBOOK[product.archetype] || DEFAULT_LOOKBOOK.RTW_BATCH,
+      collection: collections.find((col) => col.id === product.collectionId) ?? null,
       variants: variants.filter((v) => v.productId === product.id),
       serializedUnits: serializedUnits.filter((u) => u.productId === product.id),
       bom: bomItems

@@ -1,3 +1,4 @@
+import * as crypto from 'node:crypto';
 ﻿import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { BigNumber } from '@prisma/orm-postgres/runtime';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -124,7 +125,7 @@ export class OrdersService {
 
     // 2. Create Order Header (B2B Wholesale starts as PENDING_DEPOSIT with 0 paid until 50% deposit settles)
     const orderNumber = `ORD-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-    const order = await this.prisma.db.orm.public.Order.create({
+    const order = await this.prisma.db.orm.public.Order.create({ id: crypto.randomUUID(), updatedAt: new Date(),
       orderNumber,
       channel: dto.channel,
       status: isWholesale ? 'PENDING_DEPOSIT' : 'CONFIRMED',
@@ -139,7 +140,7 @@ export class OrdersService {
     // 3. Create OrderItems & Execute Polymorphic Fulfillment Rules
     const results = [];
     for (const { product, itemDto, qty, unitPrice } of resolvedItems) {
-      const orderItem = await this.prisma.db.orm.public.OrderItem.create({
+      const orderItem = await this.prisma.db.orm.public.OrderItem.create({ id: crypto.randomUUID(),
         orderId: order.id,
         archetype: product.archetype,
         variantId: itemDto.variantId ?? null,
@@ -159,7 +160,7 @@ export class OrdersService {
         await this.prisma.db.orm.public.SerializedUnit.where({ id: itemDto.serializedUnitId! }).updateFirst({
           isSold: true,
         });
-        await this.prisma.db.orm.public.DigitalCertificate.create({
+        await this.prisma.db.orm.public.DigitalCertificate.create({ id: crypto.randomUUID(),
           serializedUnitId: itemDto.serializedUnitId!,
           ownerId: customer.id,
           provenanceNotes: 'Handcrafted in Accra by Exotic-Africa Clothing Design (Ex-ACD)',
@@ -177,7 +178,7 @@ export class OrdersService {
         }
         const dueDate = new Date();
         dueDate.setDate(dueDate.getDate() + 14);
-        await this.prisma.db.orm.public.ProductionJob.create({
+        await this.prisma.db.orm.public.ProductionJob.create({ id: crypto.randomUUID(), updatedAt: new Date(),
           jobTicketCode: `JOB-${Math.floor(10000 + Math.random() * 90000)}`,
           orderItemId: orderItem.id,
           stage: 'PATTERN_DRAFTING',

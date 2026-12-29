@@ -12,10 +12,11 @@ import { MeasurementVault } from "./MeasurementVault";
 import { PublicAcademy } from "./PublicAcademy";
 import { PublicInvestors } from "./PublicInvestors";
 import { PublicMarketplace } from "./PublicMarketplace";
+import { VirtualFittingModal } from "../components/studio/VirtualFittingModal";
 import { AboutHeritageSection, BespokeProcessSection, BoutiquesSection, ClientCareSection, LookbookSection } from "./PublicBrandPages";
 import type { Currency, Product } from "./types";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4200";
+const API = (process.env.NEXT_PUBLIC_API_URL || (typeof window !== "undefined" ? `http://${window.location.hostname}:4200` : "http://localhost:4200"));
 type StoreTab = "COLLECTIONS" | "LOOKBOOK" | "OUR_STORY" | "BESPOKE_GUIDE" | "BESPOKE_FIT" | "ACADEMY" | "MARKETPLACE" | "INVESTORS" | "TRACKER" | "BOUTIQUES" | "AUTHENTICITY" | "CLIENT_CARE" | "CONTACT";
 
 export default function PublicStorefront() {
@@ -36,6 +37,7 @@ export default function PublicStorefront() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
+  const [tryOnProduct, setTryOnProduct] = useState<Product | null>(null);
   const [bag, setBag] = useState<Array<{ product: Product; choiceVal: string; profileId: string; qty: number }>>([]);
   const [bagOpen, setBagOpen] = useState(false);
   const [wishlist, setWishlist] = useState<Array<string>>([]);
@@ -159,7 +161,7 @@ export default function PublicStorefront() {
     if (!res.ok) return setToast(data.message || "Checkout error");
     window.location.href = data.authorizationUrl;
   };
-  const filteredProducts = (filter === "ALL" ? products : filter === "SAVED" ? products.filter((p) => wishlist.includes(p.id)) : products.filter((p) => p.archetype === filter))
+  const filteredProducts = (filter === "ALL" ? products : filter === "SAVED" ? products.filter((p) => wishlist.includes(p.id)) : products.filter((p: any) => p.archetype === filter || p.collection?.slug === filter))
     .filter((p) => !searchQuery.trim() || p.title.toLowerCase().includes(searchQuery.toLowerCase()) || (p.description || "").toLowerCase().includes(searchQuery.toLowerCase()))
     .slice()
     .sort((a, b) => {
@@ -229,6 +231,7 @@ export default function PublicStorefront() {
       ),
       React.createElement("a", { href: "/erp", className: "px-3 py-2 rounded-xl text-left text-xs font-semibold bg-[#0F1115] text-amber-300 font-bold" }, "Atelier ERP →")
     ),
+    React.createElement(VirtualFittingModal, { product: tryOnProduct, currency, onClose: () => setTryOnProduct(null), onAddToBag: (prod) => addToBag(prod) }),
     quickViewProduct && React.createElement("div", { className: "fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4", onClick: () => setQuickViewProduct(null) },
       React.createElement("div", { className: "bg-[#0C0C0F] border border-amber-500/30 rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-2xl", onClick: (e) => e.stopPropagation() },
         React.createElement("div", { className: "flex justify-between items-start gap-3" },
@@ -283,6 +286,7 @@ export default function PublicStorefront() {
     ),
     React.createElement("main", { className: "flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10" },
       tab === "COLLECTIONS" && React.createElement("div", { className: "mb-7 flex flex-wrap justify-between items-center gap-3 relative z-10 bg-[#14110E] backdrop-blur-md border border-amber-500/20 rounded-2xl p-3.5 shadow-lg" },
+        React.createElement("div", { className: "w-full flex flex-wrap gap-1.5 pt-2 border-t border-zinc-800/80" }, ([["ALL","All Pieces"],["bridal-ceremonial","Bridal & Gala"],["heritage-kente","Kente Outfits"],["sovereign-bubu-kaftan","Luxury Bubu & Kaftan"],["contemporary-ankara","Ankara 2-Piece & Dresses"],["executive-menswear","Male Kaftan & Suits"],["SAVED","Saved"]] as const).map(([k,lbl]) => React.createElement("button", { key: k, onClick: () => setFilter(k), className: "px-3 py-1 rounded-full text-[11px] font-bold transition " + (filter === k ? "bg-amber-500 text-black" : "bg-zinc-900 text-zinc-300 hover:bg-zinc-800") }, lbl))),
         React.createElement("input", { type: "text", placeholder: "Search Kente couture, Agbada, calfskin footwear...", value: searchQuery, onChange: (e) => setSearchQuery((e.target as HTMLInputElement).value), className: "flex-1 min-w-[220px] bg-[#12100E] border border-zinc-700/80 rounded-xl text-[#F5EFE6] px-3.5 py-2 text-xs text-zinc-900" }),
         React.createElement("div", { className: "flex items-center gap-2 text-xs" },
           React.createElement("span", { className: "text-amber-200/80 font-semibold" }, `${filteredProducts.length} pieces`),
@@ -300,7 +304,7 @@ export default function PublicStorefront() {
       tab === "COLLECTIONS" && React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-7" },
         filteredProducts.map((p) => React.createElement("article", { key: p.id, className: "group relative z-10 bg-[#14110E] backdrop-blur-md border border-amber-500/20 hover:border-amber-400/60 rounded-2xl p-6 flex flex-col justify-between shadow-md hover:shadow-xl transition-all duration-300" },
           React.createElement("div", null,
-            p.imageUrl && React.createElement("div", { className: "mb-4 overflow-hidden rounded-xl border border-zinc-800/80 bg-zinc-950 aspect-[16/10]" }, React.createElement("img", { src: p.imageUrl, alt: p.title, className: "w-full h-full object-cover hover:scale-105 transition duration-500" })),
+            p.imageUrl && React.createElement("div", { className: "mb-4 overflow-hidden rounded-xl border border-zinc-800/80 bg-zinc-950 aspect-[4/5]" }, React.createElement("img", { src: p.imageUrl, alt: p.title, className: "w-full h-full object-cover object-top hover:scale-105 transition duration-500" })),
             React.createElement("div", { className: "flex justify-between items-center mb-3" },
               React.createElement("span", { className: "text-[10px] font-mono uppercase tracking-widest px-2.5 py-1 rounded-full bg-[#0F1115] text-amber-300 font-bold" }, p.archetype.replace("_", " ")),
               React.createElement("span", { className: "text-xl font-bold text-amber-300" }, currency === "GHS" ? `₵${Number(p.basePriceGHS).toLocaleString()}` : `$${Number(p.basePriceUSD).toLocaleString()}`)
@@ -328,7 +332,10 @@ export default function PublicStorefront() {
                   React.createElement("button", { onClick: () => buyWithPaystack(p, 100), className: "bg-zinc-900 hover:bg-zinc-800 border border-amber-500/40 text-amber-300 font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider" }, "100% Full")
                 )
               : React.createElement("button", { onClick: () => buyWithPaystack(p, 100), className: "w-full bg-amber-500 hover:bg-amber-400 text-black font-bold py-2.5 rounded-xl text-xs uppercase tracking-wider" }, "Acquire Piece (MoMo / Card)"),
-            React.createElement("button", { onClick: () => addToBag(p), className: "w-full bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 text-zinc-300 font-semibold py-2 rounded-xl text-[11px] uppercase tracking-wider" }, "+ Add to Atelier Bag"),
+            React.createElement("div", { className: "grid grid-cols-2 gap-2" },
+          React.createElement("button", { onClick: () => setTryOnProduct(p), className: "w-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-semibold py-2 rounded-xl text-[11px] uppercase tracking-wider" }, "Try On Virtually"),
+          React.createElement("button", { onClick: () => addToBag(p), className: "w-full bg-zinc-950 hover:bg-zinc-900 border border-zinc-800 text-zinc-300 font-semibold py-2 rounded-xl text-[11px] uppercase tracking-wider" }, "+ Atelier Bag")
+        ),
             React.createElement("div", { className: "grid grid-cols-2 gap-2 pt-1" },
               React.createElement("button", { type: "button", onClick: () => toggleWishlist(p.id, p.title), className: `py-1.5 rounded-xl border text-[11px] font-medium ${wishlist.includes(p.id) ? "border-amber-400 bg-amber-500/15 text-amber-300 font-bold" : "border-zinc-700 bg-[#141210] text-zinc-200 hover:border-[#B47B2B]"}` }, wishlist.includes(p.id) ? "Saved in Wishlist" : "Save Piece"),
               React.createElement("button", { type: "button", onClick: () => window.open(["https://wa.", "me/233551002645?text=", encodeURIComponent(`Hello EX-ACD Osu Stylist, I have a question about "${p.title}".`)].join(""), "_blank", "noopener,noreferrer"), className: "py-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/15 text-emerald-300 text-[11px] font-bold hover:bg-emerald-500/25" }, "Ask Stylist (WhatsApp)")

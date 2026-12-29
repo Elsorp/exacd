@@ -1,4 +1,4 @@
-﻿import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Post } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Post } from '@nestjs/common';
 import { Roles } from '../auth/roles.guard.js';
 import { AcademyService } from './academy.service.js';
 
@@ -32,7 +32,7 @@ export class AcademyController {
     depositPct: number;
     callbackUrl?: string;
   }) {
-    const enrollment = this.academyService.enrollStudent({
+    const enrollment = await this.academyService.enrollStudent({
       fullName: body.fullName,
       email: body.email,
       phone: body.phone,
@@ -76,7 +76,7 @@ export class AcademyController {
 
   @Post('paystack/verify')
   async verifyTuitionPaystack(@Body() body: { reference: string; enrollmentId: string; simAmount?: string }) {
-    const overview = this.academyService.getOverview();
+    const overview = await this.academyService.getOverview();
     const enr = overview.enrollments.find((e) => e.id === body.enrollmentId);
     if (!enr) throw new NotFoundException('Enrollment not found');
 
@@ -105,6 +105,16 @@ export class AcademyController {
   payTuition(@Param('id') id: string, @Body() body: { amount?: number }) {
     return this.academyService.recordTuitionPayment(id, body.amount);
   }
+
+  @Roles('SUPER_ADMIN', 'ACADEMY_DEAN', 'REGISTRAR', 'INVENTORY_MANAGER')
+  @Post('enrollments/:id/kits')
+  issueKit(@Param('id') id: string, @Body() body: any) {
+    return this.academyService.issueStudentKit(id, body);
+  }
+
+  @Roles('SUPER_ADMIN', 'ACADEMY_DEAN', 'MASTER_TAILOR', 'INSTRUCTOR')
+  @Post('enrollments/:id/assessments')
+  gradePractical(@Param('id') id: string, @Body() body: any) {
+    return this.academyService.gradePractical(id, body);
+  }
 }
-
-

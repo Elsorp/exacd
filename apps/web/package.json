@@ -9,10 +9,16 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1198.0",
+    "@remotion/bundler": "^4.0.552",
+    "@remotion/player": "^4.0.552",
+    "@remotion/renderer": "^4.0.552",
     "@vercel/speed-insights": "^2.1.1",
+    "fabric": "^7.4.0",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "remotion": "^4.0.552"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

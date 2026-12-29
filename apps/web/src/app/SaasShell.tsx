@@ -6,7 +6,7 @@ export type SaasView =
 
   | "EXECUTIVE" | "KANBAN" | "MEASUREMENTS" | "MATERIALS" | "STUDIO"
   | "POS" | "WHOLESALE" | "ORDERS" | "ACADEMY" | "QUALITY"
-  | "LOGISTICS" | "CONCIERGE" | "HR" | "MARKETING" | "REGISTRAR" | "TEXTILE_LAB" | "VENDOR_DESK" | "COA";
+  | "LOGISTICS" | "CONCIERGE" | "HR" | "MARKETING" | "REGISTRAR" | "TEXTILE_LAB" | "VENDOR_DESK" | "COA" | "VISUAL_STUDIO";
 
 interface ShellProps {
   view: SaasView;
@@ -24,7 +24,8 @@ export const ALL_DEPARTMENTS: Array<{ id: SaasView; department: string; label: s
   { id: "KANBAN", department: "Atelier & Tailoring", label: "Atelier Kanban Board", tag: "MTO", roles: ["SUPER_ADMIN", "MASTER_TAILOR"] },
   { id: "MEASUREMENTS", department: "Bespoke Fitting", label: "15-Pt Measurement Vault", tag: "FIT", roles: ["SUPER_ADMIN", "MASTER_TAILOR", "SHOWROOM_STYLIST"] },
   { id: "MATERIALS", department: "Textiles & Sourcing", label: "Textile & Hide Vault", tag: "BOM", roles: ["SUPER_ADMIN", "MASTER_TAILOR", "INVENTORY_MANAGER"] },
-  { id: "STUDIO", department: "Creative & Product", label: "Product & Textile Studio", tag: "ADM", roles: ["SUPER_ADMIN", "INVENTORY_MANAGER"] },
+  {id: "STUDIO", department: "Creative & Product", label: "Product & Textile Studio", tag: "ADM", roles: ["SUPER_ADMIN", "INVENTORY_MANAGER"] },
+  { id: "VISUAL_STUDIO", department: "Creative & Visual Studio", label: "AI Photography, Try-On & Video Ads", tag: "AI", roles: ["SUPER_ADMIN", "INVENTORY_MANAGER", "MARKETING_DIRECTOR", "WHOLESALE_DIRECTOR"] },
   { id: "POS", department: "Osu Showroom & VIP", label: "Showroom Clienteling POS", tag: "POS", roles: ["SUPER_ADMIN", "SHOWROOM_STYLIST"] },
   { id: "WHOLESALE", department: "Global B2B Wholesale", label: "B2B Wholesale Matrix", tag: "B2B", roles: ["SUPER_ADMIN", "WHOLESALE_DIRECTOR", "SHOWROOM_STYLIST"] },
   { id: "ORDERS", department: "Finance & Treasury", label: "Unified Orders & Finance", tag: "FIN", roles: ["SUPER_ADMIN", "FINANCE_OFFICER", "SHOWROOM_STYLIST", "WHOLESALE_DIRECTOR"] },
@@ -57,7 +58,7 @@ export function SaasShell({ view, setView, currency, setCurrency, stats, staff, 
           React.createElement("p", { className: "text-[10px] font-mono text-zinc-500 mt-0.5" }, `${staff.staffId} • ${staff.role}`)
         ),
         React.createElement("div", { className: "mt-3" },
-          React.createElement("p", { className: "px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1.5" }, "All Company Departments (18)"),
+          React.createElement("p", { className: "px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500 mb-1.5" }, "All Company Departments (19)"),
           React.createElement("nav", { className: "space-y-1" },
             ALL_DEPARTMENTS.map((item) => {
               const allowed = item.roles.includes(staff.role);
