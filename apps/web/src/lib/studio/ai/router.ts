@@ -70,3 +70,4 @@ async function callFashn(body: Record<string, any>): Promise<string> {
   const data = await res.json();
   return data.output[0];
 }
+

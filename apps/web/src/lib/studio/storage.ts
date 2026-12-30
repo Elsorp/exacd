@@ -37,7 +37,11 @@ export async function uploadStudioAsset(
     return `https://${bucket}about:sanitized{key}`;
   }
 
-  // Local fallback when R2/S3 credentials are not configured yet
+  // On Vercel read-only filesystem, return data URL so fal.ai & Fashn can process it directly
+  if (process.env.VERCEL) {
+    return `data:${contentType};base64,${buffer.toString('base64')}`;
+  }
+
   const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'studio');
   fs.mkdirSync(uploadDir, { recursive: true });
   const localName = `${Date.now()}-${fileName}`;

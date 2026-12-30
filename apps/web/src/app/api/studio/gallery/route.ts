@@ -2,15 +2,16 @@
 import path from 'path';
 import fs from 'fs';
 
-
 const galleryFile = path.join(process.cwd(), 'data', 'studio-gallery.json');
+let memoryGallery: any[] = [];
 
 function readGallery() {
-  if (!fs.existsSync(galleryFile)) return [];
+  if (process.env.VERCEL) return memoryGallery;
+  if (!fs.existsSync(galleryFile)) return memoryGallery;
   try {
     return JSON.parse(fs.readFileSync(galleryFile, 'utf8'));
   } catch {
-    return [];
+    return memoryGallery;
   }
 }
 
@@ -20,9 +21,13 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const item = await req.json();
-  const list = readGallery();
   const entry = { id: `asset-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, createdAt: new Date().toISOString(), ...item };
-  fs.mkdirSync(path.dirname(galleryFile), { recursive: true });
-  fs.writeFileSync(galleryFile, JSON.stringify([entry, ...list].slice(0, 200), null, 2));
+  memoryGallery = [entry, ...memoryGallery].slice(0, 200);
+  if (!process.env.VERCEL) {
+    try {
+      fs.mkdirSync(path.dirname(galleryFile), { recursive: true });
+      fs.writeFileSync(galleryFile, JSON.stringify(memoryGallery, null, 2));
+    } catch {}
+  }
   return NextResponse.json({ success: true, asset: entry });
 }
