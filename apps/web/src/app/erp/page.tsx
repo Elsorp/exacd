@@ -18,6 +18,7 @@ import { ALL_DEPARTMENTS, SaasShell, type SaasView } from "../SaasShell";
 import { ShowroomPos } from "../ShowroomPos";
 import type { StaffSession } from "../StaffGateModal";
 import { StudioAdmin } from "../StudioAdmin";
+import { VisualStudioPanel } from "../VisualStudioPanel";
 import { WholesalePortal } from "../WholesalePortal";
 import type { Currency, OrderRecord, Product, RawMaterial } from "../types";
 
@@ -139,5 +140,6 @@ export default function ErpPortalPage() {
     isAuthorized && view === "VENDOR_DESK" && React.createElement(VendorDeskPanel, { apiUrl: API, onNotify: (msg) => setToast(msg) })
   );
 }
+
 
 
