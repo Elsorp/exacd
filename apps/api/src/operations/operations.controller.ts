@@ -97,4 +97,14 @@ export class OperationsController {
   toggleResource(@Param('id') id: string) {
     return this.ops.toggleStudioResource(id);
   }
+
+  @Get('studio-gallery')
+  getStudioGallery() {
+    return this.ops.getStudioGallery();
+  }
+
+  @Post('studio-gallery')
+  saveStudioGallery(@Body() body: any) {
+    return this.ops.saveStudioGallery(body);
+  }
 }

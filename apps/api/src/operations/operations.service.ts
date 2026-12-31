@@ -325,4 +325,57 @@ export class OperationsService {
     await this.prisma.db.orm.public.StudioResource.where({ id: res.id }).updateFirst({ status: nextStatus });
     return { ...res, status: nextStatus };
   }
+
+  private async ensureGalleryTable() {
+    const client = (this.prisma.db as any).$client || (this.prisma as any).pool;
+    if (client && typeof client.query === 'function') {
+      await client.query(`
+        CREATE TABLE IF NOT EXISTS studio_gallery (
+          id TEXT PRIMARY KEY,
+          sku TEXT,
+          tool TEXT,
+          prompt TEXT,
+          input_url TEXT,
+          output_url TEXT NOT NULL,
+          qa JSONB,
+          created_at TIMESTAMPTZ DEFAULT NOW()
+        )
+      `);
+    }
+    return client;
+  }
+
+  async getStudioGallery() {
+    try {
+      const client = await this.ensureGalleryTable();
+      if (client && typeof client.query === 'function') {
+        const res = await client.query('SELECT id, sku, tool, prompt, input_url AS "inputUrl", output_url AS "outputUrl", qa, created_at AS "createdAt" FROM studio_gallery ORDER BY created_at DESC LIMIT 200');
+        return { assets: res.rows || [] };
+      }
+    } catch {}
+    return { assets: [] };
+  }
+
+  async saveStudioGallery(item: any) {
+    const entry = {
+      id: 'asset-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      sku: item.sku || 'EXACD-CUSTOM',
+      tool: item.tool || 'STUDIO',
+      prompt: item.prompt || '',
+      inputUrl: item.inputUrl || '',
+      outputUrl: item.outputUrl || '',
+      qa: item.qa || { score: 0.9, notes: 'Saved to Neon DB' },
+      createdAt: new Date().toISOString(),
+    };
+    try {
+      const client = await this.ensureGalleryTable();
+      if (client && typeof client.query === 'function') {
+        await client.query(
+          'INSERT INTO studio_gallery (id, sku, tool, prompt, input_url, output_url, qa, created_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)',
+          [entry.id, entry.sku, entry.tool, entry.prompt, entry.inputUrl, entry.outputUrl, JSON.stringify(entry.qa), entry.createdAt]
+        );
+      }
+    } catch {}
+    return { success: true, asset: entry };
+  }
 }

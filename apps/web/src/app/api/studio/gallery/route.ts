@@ -1,33 +1,30 @@
-﻿import { NextResponse } from 'next/server';
-import path from 'path';
-import fs from 'fs';
+import { NextResponse } from 'next/server';
 
-const galleryFile = path.join(process.cwd(), 'data', 'studio-gallery.json');
-let memoryGallery: any[] = [];
-
-function readGallery() {
-  if (process.env.VERCEL) return memoryGallery;
-  if (!fs.existsSync(galleryFile)) return memoryGallery;
-  try {
-    return JSON.parse(fs.readFileSync(galleryFile, 'utf8'));
-  } catch {
-    return memoryGallery;
-  }
-}
+const BACKEND_API = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4200').replace(/\/$/, '');
 
 export async function GET() {
-  return NextResponse.json({ assets: readGallery() });
+  try {
+    const res = await fetch(`${BACKEND_API}/operations/studio-gallery`, { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      return NextResponse.json({ assets: Array.isArray(data.assets) ? data.assets : [] });
+    }
+  } catch {}
+  return NextResponse.json({ assets: [] });
 }
 
 export async function POST(req: Request) {
   const item = await req.json();
-  const entry = { id: `asset-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, createdAt: new Date().toISOString(), ...item };
-  memoryGallery = [entry, ...memoryGallery].slice(0, 200);
-  if (!process.env.VERCEL) {
-    try {
-      fs.mkdirSync(path.dirname(galleryFile), { recursive: true });
-      fs.writeFileSync(galleryFile, JSON.stringify(memoryGallery, null, 2));
-    } catch {}
-  }
-  return NextResponse.json({ success: true, asset: entry });
+  try {
+    const res = await fetch(`${BACKEND_API}/operations/studio-gallery`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(item),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      return NextResponse.json(data);
+    }
+  } catch {}
+  return NextResponse.json({ success: false, error: 'Failed to persist gallery asset to Neon DB' }, { status: 500 });
 }
