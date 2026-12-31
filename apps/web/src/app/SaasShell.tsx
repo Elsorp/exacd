@@ -1,3 +1,4 @@
+import { DepartmentWorkspaceManager } from "./DepartmentWorkspaceManager";
 ﻿import React from "react";
 import type { DepartmentRole, StaffSession } from "./StaffGateModal";
 import type { Currency } from "./types";
@@ -101,7 +102,7 @@ export function SaasShell({ view, setView, currency, setCurrency, stats, staff, 
           React.createElement("button", { onClick: onLockStaff, className: "px-3.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 text-xs font-bold" }, "Sign Out")
         )
       ),
-      React.createElement("div",{className:"p-8 flex-1 overflow-y-auto space-y-6"},DEPT_WORKSPACES[view]&&React.createElement("div",{className:"max-w-6xl mx-auto bg-[#0C0C0F] border border-amber-500/25 rounded-2xl p-4 grid md:grid-cols-3 gap-4 text-xs"},React.createElement("div",null,React.createElement("span",{className:"text-[10px] font-bold uppercase tracking-widest text-amber-400 block"},"Assigned Office & Wing"),React.createElement("p",{className:"text-white font-semibold mt-1"},DEPT_WORKSPACES[view].office)),React.createElement("div",null,React.createElement("span",{className:"text-[10px] font-bold uppercase tracking-widest text-emerald-400 block"},"Active Department Desks"),React.createElement("div",{className:"mt-1 space-y-0.5 text-zinc-300"},DEPT_WORKSPACES[view].desks.map((d,i)=>React.createElement("p",{key:i},"- "+d)))),React.createElement("div",null,React.createElement("span",{className:"text-[10px] font-bold uppercase tracking-widest text-sky-400 block"},"Department Equipment & Tools"),React.createElement("div",{className:"mt-1 flex flex-wrap gap-1.5"},DEPT_WORKSPACES[view].tools.map((t,i)=>React.createElement("span",{key:i,className:"px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-200 text-[11px]"},t))))),children)
+      React.createElement("div",{className:"p-8 flex-1 overflow-y-auto space-y-6"},React.createElement(DepartmentWorkspaceManager, { view, departmentName: ALL_DEPARTMENTS.find((d) => d.id === view)?.department || staff.department }),React.createElement("div",null,React.createElement("span",{className:"text-[10px] font-bold uppercase tracking-widest text-sky-400 block"},"Department Equipment & Tools"),React.createElement("div",{className:"mt-1 flex flex-wrap gap-1.5"},DEPT_WORKSPACES[view].tools.map((t,i)=>React.createElement("span",{key:i,className:"px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-200 text-[11px]"},t))))),children)
     )
   );
 }

@@ -82,4 +82,19 @@ export class OperationsController {
   recordJobLabor(@Param('jobId') jobId: string, @Body() body: any) {
     return this.ops.recordJobLabor(jobId, body);
   }
+
+  @Patch('hr/:staffId/assign')
+  assignDesk(@Param('staffId') staffId: string, @Body() body: { department: string; shift: string }) {
+    return this.ops.assignStaffDesk(staffId, body);
+  }
+
+  @Post('resources')
+  addResource(@Body() body: { code: string; name: string; resourceType: string; locationRoom: string }) {
+    return this.ops.addStudioResource(body);
+  }
+
+  @Patch('resources/:id/toggle')
+  toggleResource(@Param('id') id: string) {
+    return this.ops.toggleStudioResource(id);
+  }
 }

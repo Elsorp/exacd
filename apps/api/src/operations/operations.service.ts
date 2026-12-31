@@ -283,4 +283,46 @@ export class OperationsService {
       })),
     };
   }
+
+  async assignStaffDesk(staffId: string, dto: { department?: string; shift?: string }) {
+    const staff =
+      (await this.prisma.db.orm.public.StaffProfile.where({ staffCode: staffId }).first()) ??
+      (await this.prisma.db.orm.public.StaffProfile.where({ id: staffId }).first());
+    if (!staff) return null;
+    const department = dto.department || staff.department;
+    const shift = dto.shift || staff.shift;
+    await this.prisma.db.orm.public.StaffProfile.where({ id: staff.id }).updateFirst({ department, shift });
+    return {
+      id: staff.staffCode,
+      dbId: staff.id,
+      name: staff.fullName,
+      department,
+      email: staff.email,
+      shift,
+      salaryGHS: Number(staff.salaryGHS),
+      status: staff.status,
+    };
+  }
+
+  async addStudioResource(dto: { code?: string; name: string; resourceType?: string; locationRoom?: string }) {
+    return this.prisma.db.orm.public.StudioResource.create({
+      id: crypto.randomUUID(),
+      code: dto.code || 'EQP-' + Math.floor(100 + Math.random() * 899),
+      name: dto.name,
+      resourceType: dto.resourceType || 'WORKSTATION',
+      locationRoom: dto.locationRoom || 'Osu Flagship Studio',
+      status: 'AVAILABLE',
+    });
+  }
+
+  async toggleStudioResource(id: string) {
+    const res =
+      (await this.prisma.db.orm.public.StudioResource.where({ id }).first()) ??
+      (await this.prisma.db.orm.public.StudioResource.where({ code: id }).first());
+    if (!res) return null;
+    const order = ['AVAILABLE', 'IN_USE', 'MAINTENANCE'];
+    const nextStatus = order[(order.indexOf(res.status) + 1) % order.length];
+    await this.prisma.db.orm.public.StudioResource.where({ id: res.id }).updateFirst({ status: nextStatus });
+    return { ...res, status: nextStatus };
+  }
 }
